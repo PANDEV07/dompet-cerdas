@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DaftarRouteImport } from './routes/daftar'
+import { Route as DasborRouteImport } from './routes/dasbor'
+import { Route as KategoriRouteImport } from './routes/kategori'
+import { Route as MasukRouteImport } from './routes/masuk'
+import { Route as RiwayatRouteImport } from './routes/riwayat'
+import { Route as TabunganRouteImport } from './routes/tabungan'
+import { Route as TransaksiRouteImport } from './routes/transaksi'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DaftarRoute = DaftarRouteImport.update({
+  id: '/daftar',
+  path: '/daftar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DasborRoute = DasborRouteImport.update({
+  id: '/dasbor',
+  path: '/dasbor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KategoriRoute = KategoriRouteImport.update({
+  id: '/kategori',
+  path: '/kategori',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasukRoute = MasukRouteImport.update({
+  id: '/masuk',
+  path: '/masuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RiwayatRoute = RiwayatRouteImport.update({
+  id: '/riwayat',
+  path: '/riwayat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TabunganRoute = TabunganRouteImport.update({
+  id: '/tabungan',
+  path: '/tabungan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransaksiRoute = TransaksiRouteImport.update({
+  id: '/transaksi',
+  path: '/transaksi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/daftar': typeof DaftarRoute
+  '/dasbor': typeof DasborRoute
+  '/kategori': typeof KategoriRoute
+  '/masuk': typeof MasukRoute
+  '/riwayat': typeof RiwayatRoute
+  '/tabungan': typeof TabunganRoute
+  '/transaksi': typeof TransaksiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/daftar': typeof DaftarRoute
+  '/dasbor': typeof DasborRoute
+  '/kategori': typeof KategoriRoute
+  '/masuk': typeof MasukRoute
+  '/riwayat': typeof RiwayatRoute
+  '/tabungan': typeof TabunganRoute
+  '/transaksi': typeof TransaksiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/daftar': typeof DaftarRoute
+  '/dasbor': typeof DasborRoute
+  '/kategori': typeof KategoriRoute
+  '/masuk': typeof MasukRoute
+  '/riwayat': typeof RiwayatRoute
+  '/tabungan': typeof TabunganRoute
+  '/transaksi': typeof TransaksiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/daftar'
+    | '/dasbor'
+    | '/kategori'
+    | '/masuk'
+    | '/riwayat'
+    | '/tabungan'
+    | '/transaksi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/daftar'
+    | '/dasbor'
+    | '/kategori'
+    | '/masuk'
+    | '/riwayat'
+    | '/tabungan'
+    | '/transaksi'
+  id:
+    | '__root__'
+    | '/'
+    | '/daftar'
+    | '/dasbor'
+    | '/kategori'
+    | '/masuk'
+    | '/riwayat'
+    | '/tabungan'
+    | '/transaksi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DaftarRoute: typeof DaftarRoute
+  DasborRoute: typeof DasborRoute
+  KategoriRoute: typeof KategoriRoute
+  MasukRoute: typeof MasukRoute
+  RiwayatRoute: typeof RiwayatRoute
+  TabunganRoute: typeof TabunganRoute
+  TransaksiRoute: typeof TransaksiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/daftar': {
+      id: '/daftar'
+      path: '/daftar'
+      fullPath: '/daftar'
+      preLoaderRoute: typeof DaftarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dasbor': {
+      id: '/dasbor'
+      path: '/dasbor'
+      fullPath: '/dasbor'
+      preLoaderRoute: typeof DasborRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kategori': {
+      id: '/kategori'
+      path: '/kategori'
+      fullPath: '/kategori'
+      preLoaderRoute: typeof KategoriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masuk': {
+      id: '/masuk'
+      path: '/masuk'
+      fullPath: '/masuk'
+      preLoaderRoute: typeof MasukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/riwayat': {
+      id: '/riwayat'
+      path: '/riwayat'
+      fullPath: '/riwayat'
+      preLoaderRoute: typeof RiwayatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tabungan': {
+      id: '/tabungan'
+      path: '/tabungan'
+      fullPath: '/tabungan'
+      preLoaderRoute: typeof TabunganRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transaksi': {
+      id: '/transaksi'
+      path: '/transaksi'
+      fullPath: '/transaksi'
+      preLoaderRoute: typeof TransaksiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DaftarRoute: DaftarRoute,
+  DasborRoute: DasborRoute,
+  KategoriRoute: KategoriRoute,
+  MasukRoute: MasukRoute,
+  RiwayatRoute: RiwayatRoute,
+  TabunganRoute: TabunganRoute,
+  TransaksiRoute: TransaksiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
