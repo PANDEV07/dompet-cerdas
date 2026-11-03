@@ -56,7 +56,7 @@ function Tabungan() {
   );
 }
 
-function GoalCard({ id, name, target, saved, deadline }: { id: string; name: string; target: number; saved: number; deadline?: string }) {
+function GoalCard({ id, name, target, saved, deadline }: { id: string; name: string; target: number; saved: number; deadline?: string | undefined }) {
   const [add, setAdd] = useState("");
   const pct = Math.min(100, Math.round((saved / target) * 100));
   return (
