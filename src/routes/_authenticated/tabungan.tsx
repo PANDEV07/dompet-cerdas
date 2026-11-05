@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PiggyBank, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { AppShell, Card, Empty, btnCls, inputCls } from "@/components/AppShell";
-import { actions, formatRupiah, formatRupiahInput, formatTanggal, parseRupiahInput, useFinance } from "@/lib/finance";
+import { formatRupiah, formatRupiahInput, formatTanggal, parseRupiahInput, type Goal } from "@/lib/finance";
+import { useAddGoal, useDeleteGoal, useGoals } from "@/lib/db";
 
 export const Route = createFileRoute("/_authenticated/tabungan")({
   head: () => ({
@@ -17,7 +19,8 @@ export const Route = createFileRoute("/_authenticated/tabungan")({
 });
 
 function Tabungan() {
-  const { goals } = useFinance();
+  const { data: goals = [], isLoading, error } = useGoals();
+  const add = useAddGoal();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -31,8 +34,13 @@ function Tabungan() {
             e.preventDefault();
             const t = parseRupiahInput(target);
             if (!name.trim() || !t) return;
-            actions.addGoal({ name: name.trim(), target: t, saved: 0, deadline: deadline || undefined });
-            setName(""); setTarget(""); setDeadline("");
+            add.mutate(
+              { name: name.trim(), target: t, deadline: deadline || undefined },
+              {
+                onSuccess: () => { toast.success("Target tersimpan"); setName(""); setTarget(""); setDeadline(""); },
+                onError: (err) => toast.error("Gagal menyimpan: " + err.message),
+              },
+            );
           }}
         >
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama target, mis. Dana darurat" className={inputCls} />
@@ -40,49 +48,48 @@ function Tabungan() {
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">Rp</span>
             <input inputMode="numeric" value={target} onChange={(e) => setTarget(formatRupiahInput(e.target.value))} placeholder="Target" className={`${inputCls} pl-11`} />
           </div>
-          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className={inputCls} aria-label="Tenggat" />
-          <button className={btnCls}>Tambah</button>
+          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className={inputCls} aria-label="Tanggal target" />
+          <button disabled={add.isPending} className={btnCls}>Tambah</button>
         </form>
       </Card>
 
-      {goals.length === 0 ? (
-        <div className="mt-6"><Empty icon={PiggyBank} title="Belum ada target tabungan" text="Tetapkan target pertama Anda dan pantau kemajuannya di sini." /></div>
+      {error ? (
+        <p className="mt-6 rounded-xl bg-expense-soft p-4 text-sm text-expense">Gagal memuat data: {error.message}</p>
+      ) : isLoading ? (
+        <p className="mt-6 text-sm text-muted-foreground">Memuat data…</p>
+      ) : goals.length === 0 ? (
+        <div className="mt-6"><Empty icon={PiggyBank} title="Belum ada target tabungan" text="Tetapkan target pertama Anda dan pantau di sini." /></div>
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {goals.map((g) => <GoalCard key={g.id} {...g} />)}
+          {goals.map((g) => <GoalCard key={g.id} goal={g} />)}
         </div>
       )}
     </AppShell>
   );
 }
 
-function GoalCard({ id, name, target, saved, deadline }: { id: string; name: string; target: number; saved: number; deadline?: string | undefined }) {
-  const [add, setAdd] = useState("");
-  const pct = Math.min(100, Math.round((saved / target) * 100));
+function GoalCard({ goal }: { goal: Goal }) {
+  const del = useDeleteGoal();
   return (
     <Card>
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="font-semibold">{name}</h3>
-          {deadline && <p className="text-xs text-muted-foreground">Tenggat {formatTanggal(deadline)}</p>}
+          <h3 className="font-semibold">{goal.name}</h3>
+          {goal.deadline && <p className="text-xs text-muted-foreground">Target {formatTanggal(goal.deadline)}</p>}
         </div>
-        <button onClick={() => actions.removeGoal(id)} aria-label="Hapus" className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+        <button
+          onClick={() => { if (confirm("Hapus target ini?")) del.mutate(goal.id, { onError: (e) => toast.error(e.message) }); }}
+          aria-label="Hapus"
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
       </div>
-      <p className="mt-4 font-display text-xl font-bold">{formatRupiah(saved)}</p>
-      <p className="text-xs text-muted-foreground">dari {formatRupiah(target)}</p>
-      <div className="mt-3 h-2.5 rounded-full bg-muted"><div className="h-2.5 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
-      <p className="mt-1 text-right text-xs font-semibold text-primary">{pct}%</p>
-      <form
-        className="mt-3 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const n = parseRupiahInput(add);
-          if (n) { actions.depositGoal(id, n); setAdd(""); }
-        }}
-      >
-        <input inputMode="numeric" value={add} onChange={(e) => setAdd(formatRupiahInput(e.target.value))} placeholder="Tambah setoran" className={`${inputCls} py-2`} />
-        <button className={`${btnCls} py-2`}>Setor</button>
-      </form>
+      <p className="mt-4 text-xs text-muted-foreground">Target dana</p>
+      <p className="font-display text-xl font-bold">{formatRupiah(goal.target)}</p>
+      {goal.status && (
+        <span className="mt-3 inline-block rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-deep">{goal.status}</span>
+      )}
     </Card>
   );
 }
