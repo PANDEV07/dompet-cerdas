@@ -1,6 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, PlusCircle, History, Tags, PiggyBank, LogOut, Wallet } from "lucide-react";
+import {
+  LayoutDashboard,
+  PlusCircle,
+  History,
+  Tags,
+  PiggyBank,
+  LogOut,
+  Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const nav = [
   { to: "/dasbor", label: "Dasbor", icon: LayoutDashboard },
