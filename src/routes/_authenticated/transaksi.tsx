@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell, Card, btnCls, inputCls } from "@/components/AppShell";
-import { actions, formatRupiahInput, parseRupiahInput, todayISO, useFinance, type TxType } from "@/lib/finance";
+import { formatRupiahInput, parseRupiahInput, todayISO, type TxType } from "@/lib/finance";
+import { useAddTransaction, useCategories } from "@/lib/db";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/transaksi")({
   head: () => ({
@@ -16,7 +18,8 @@ export const Route = createFileRoute("/_authenticated/transaksi")({
 });
 
 function Transaksi() {
-  const { categories } = useFinance();
+  const { data: categories = [] } = useCategories();
+  const add = useAddTransaction();
   const navigate = useNavigate();
   const [type, setType] = useState<TxType>("pengeluaran");
   const [amount, setAmount] = useState("");
@@ -34,8 +37,13 @@ function Transaksi() {
             e.preventDefault();
             const n = parseRupiahInput(amount);
             if (!n) return;
-            actions.addTransaction({ type, amount: n, categoryId, date, note: note.trim() });
-            navigate({ to: "/riwayat" });
+            add.mutate(
+              { type, amount: n, categoryId, date, note: note.trim() },
+              {
+                onSuccess: () => { toast.success("Transaksi tersimpan"); navigate({ to: "/riwayat" }); },
+                onError: (err) => toast.error("Gagal menyimpan: " + err.message),
+              },
+            );
           }}
         >
           <div className="grid grid-cols-2 rounded-xl bg-muted p-1">
@@ -65,7 +73,7 @@ function Transaksi() {
             </select>
             {cats.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Belum ada kategori {type}. <Link to="/kategori" className="font-medium text-primary">Tambah kategori</Link>
+                Belum ada kategori {type} di database. <Link to="/kategori" className="font-medium text-primary">Lihat kategori</Link>
               </p>
             )}
           </label>
@@ -77,7 +85,7 @@ function Transaksi() {
             <span className="text-sm font-medium">Catatan (opsional)</span>
             <input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} />
           </label>
-          <button type="submit" className={`${btnCls} w-full`}>Simpan transaksi</button>
+          <button type="submit" disabled={add.isPending} className={`${btnCls} w-full`}>{add.isPending ? "Menyimpan…" : "Simpan transaksi"}</button>
         </form>
       </Card>
     </AppShell>

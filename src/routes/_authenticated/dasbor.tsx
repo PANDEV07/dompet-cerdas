@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowDownCircle, ArrowUpCircle, Wallet, Receipt } from "lucide-react";
 import { AppShell, Card, Empty, btnCls } from "@/components/AppShell";
-import { formatRupiah, formatTanggal, inPeriod, summarize, useFinance, type Period } from "@/lib/finance";
+import { formatRupiah, formatTanggal, inPeriod, summarize, type Period } from "@/lib/finance";
+import { useCategories, useTransactions } from "@/lib/db";
 
 export const Route = createFileRoute("/_authenticated/dasbor")({
   head: () => ({
@@ -23,7 +24,8 @@ const periods: { id: Period; label: string }[] = [
 ];
 
 function Dasbor() {
-  const { transactions, categories } = useFinance();
+  const { data: transactions = [], isLoading, error } = useTransactions();
+  const { data: categories = [] } = useCategories();
   const [period, setPeriod] = useState<Period>("bulanan");
   const total = summarize(transactions);
   const filtered = transactions.filter((t) => inPeriod(t.date, period));
@@ -75,7 +77,11 @@ function Dasbor() {
         <Stat icon={Wallet} label="Selisih" value={p.balance} tone="text-primary-deep bg-accent" />
       </div>
 
-      {filtered.length === 0 ? (
+      {error ? (
+        <p className="mt-6 rounded-xl bg-expense-soft p-4 text-sm text-expense">Gagal memuat data: {error.message}</p>
+      ) : isLoading ? (
+        <p className="mt-6 text-sm text-muted-foreground">Memuat data…</p>
+      ) : filtered.length === 0 ? (
         <div className="mt-6">
           <Empty
             icon={Receipt}
