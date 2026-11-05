@@ -4,7 +4,7 @@ import { ArrowDownCircle, ArrowUpCircle, Wallet, Receipt } from "lucide-react";
 import { AppShell, Card, Empty, btnCls } from "@/components/AppShell";
 import { formatRupiah, formatTanggal, inPeriod, summarize, useFinance, type Period } from "@/lib/finance";
 
-export const Route = createFileRoute("/dasbor")({
+export const Route = createFileRoute("/_authenticated/dasbor")({
   head: () => ({
     meta: [
       { title: "Dasbor — MyFinance" },

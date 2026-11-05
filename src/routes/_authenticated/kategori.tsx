@@ -4,7 +4,7 @@ import { Tags, Trash2 } from "lucide-react";
 import { AppShell, Card, Empty, btnCls, inputCls } from "@/components/AppShell";
 import { actions, useFinance, type TxType } from "@/lib/finance";
 
-export const Route = createFileRoute("/kategori")({
+export const Route = createFileRoute("/_authenticated/kategori")({
   head: () => ({
     meta: [
       { title: "Kategori — MyFinance" },

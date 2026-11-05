@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AppShell, Card, btnCls, inputCls } from "@/components/AppShell";
 import { actions, formatRupiahInput, parseRupiahInput, todayISO, useFinance, type TxType } from "@/lib/finance";
 
-export const Route = createFileRoute("/transaksi")({
+export const Route = createFileRoute("/_authenticated/transaksi")({
   head: () => ({
     meta: [
       { title: "Catat Transaksi — MyFinance" },

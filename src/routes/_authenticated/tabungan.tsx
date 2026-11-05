@@ -4,7 +4,7 @@ import { PiggyBank, Trash2 } from "lucide-react";
 import { AppShell, Card, Empty, btnCls, inputCls } from "@/components/AppShell";
 import { actions, formatRupiah, formatRupiahInput, formatTanggal, parseRupiahInput, useFinance } from "@/lib/finance";
 
-export const Route = createFileRoute("/tabungan")({
+export const Route = createFileRoute("/_authenticated/tabungan")({
   head: () => ({
     meta: [
       { title: "Target Tabungan — MyFinance" },

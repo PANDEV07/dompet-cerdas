@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 export type TxType = "pemasukan" | "pengeluaran";
 export interface Transaction {
   id: string;
@@ -20,47 +18,8 @@ export interface Goal {
   target: number;
   saved: number;
   deadline?: string | undefined;
+  status?: string;
 }
-
-interface State {
-  transactions: Transaction[];
-  categories: Category[];
-  goals: Goal[];
-}
-
-// Starts empty: real data will come from the user's own backend later.
-let state: State = { transactions: [], categories: [], goals: [] };
-const listeners = new Set<() => void>();
-const set = (fn: (s: State) => State) => {
-  state = fn(state);
-  listeners.forEach((l) => l());
-};
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-export function useFinance() {
-  return useSyncExternalStore(subscribe, () => state, () => state);
-}
-const uid = () => Math.random().toString(36).slice(2, 10);
-
-export const actions = {
-  addTransaction: (t: Omit<Transaction, "id">) =>
-    set((s) => ({ ...s, transactions: [{ ...t, id: uid() }, ...s.transactions] })),
-  removeTransaction: (id: string) =>
-    set((s) => ({ ...s, transactions: s.transactions.filter((t) => t.id !== id) })),
-  addCategory: (c: Omit<Category, "id">) =>
-    set((s) => ({ ...s, categories: [...s.categories, { ...c, id: uid() }] })),
-  removeCategory: (id: string) =>
-    set((s) => ({ ...s, categories: s.categories.filter((c) => c.id !== id) })),
-  addGoal: (g: Omit<Goal, "id">) => set((s) => ({ ...s, goals: [...s.goals, { ...g, id: uid() }] })),
-  depositGoal: (id: string, amount: number) =>
-    set((s) => ({
-      ...s,
-      goals: s.goals.map((g) => (g.id === id ? { ...g, saved: g.saved + amount } : g)),
-    })),
-  removeGoal: (id: string) => set((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
-};
 
 export const formatRupiah = (n: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
