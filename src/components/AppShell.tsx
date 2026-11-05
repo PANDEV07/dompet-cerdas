@@ -49,7 +49,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
           ))}
         </nav>
         <button
-          onClick={() => navigate({ to: "/masuk" })}
+          onClick={signOut}
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent"
         >
           <LogOut className="h-5 w-5" /> Keluar
@@ -60,7 +60,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:px-8 md:py-5">
           <div className="md:hidden"><Logo /></div>
           <h1 className="hidden text-2xl font-bold md:block">{title}</h1>
-          <button onClick={() => navigate({ to: "/masuk" })} className="text-muted-foreground md:hidden" aria-label="Keluar">
+          <button onClick={signOut} className="text-muted-foreground md:hidden" aria-label="Keluar">
             <LogOut className="h-5 w-5" />
           </button>
         </header>
