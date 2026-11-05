@@ -2,9 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { History, Trash2 } from "lucide-react";
 import { AppShell, Card, Empty, btnCls, inputCls } from "@/components/AppShell";
-import { actions, formatRupiah, formatTanggal, useFinance } from "@/lib/finance";
+import { formatRupiah, formatTanggal } from "@/lib/finance";
+import { useCategories, useDeleteTransaction, useTransactions } from "@/lib/db";
+import { toast } from "sonner";
 
-export const Route = createFileRoute("/riwayat")({
+export const Route = createFileRoute("/_authenticated/riwayat")({
   head: () => ({
     meta: [
       { title: "Riwayat Transaksi — MyFinance" },
@@ -17,7 +19,9 @@ export const Route = createFileRoute("/riwayat")({
 });
 
 function Riwayat() {
-  const { transactions, categories } = useFinance();
+  const { data: transactions = [], isLoading } = useTransactions();
+  const { data: categories = [] } = useCategories();
+  const del = useDeleteTransaction();
   const [q, setQ] = useState("");
   const [type, setType] = useState("semua");
   const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "Tanpa kategori";
@@ -27,7 +31,9 @@ function Riwayat() {
 
   return (
     <AppShell title="Riwayat Transaksi">
-      {transactions.length === 0 ? (
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Memuat data…</p>
+      ) : transactions.length === 0 ? (
         <Empty icon={History} title="Riwayat masih kosong" text="Semua transaksi yang Anda catat akan tampil di sini."
           action={<Link to="/transaksi" className={btnCls}>Catat transaksi</Link>} />
       ) : (
@@ -54,7 +60,7 @@ function Riwayat() {
                     <span className={`whitespace-nowrap font-semibold ${t.type === "pemasukan" ? "text-income" : "text-expense"}`}>
                       {t.type === "pemasukan" ? "+" : "−"}{formatRupiah(t.amount)}
                     </span>
-                    <button onClick={() => actions.removeTransaction(t.id)} aria-label="Hapus" className="text-muted-foreground hover:text-destructive">
+                    <button onClick={() => { if (confirm("Hapus transaksi ini?")) del.mutate(t.id, { onError: (e) => toast.error(e.message), onSuccess: () => toast.success("Transaksi dihapus") }); }} aria-label="Hapus" className="text-muted-foreground hover:text-destructive">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </li>

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
 import { btnCls, inputCls } from "@/components/AppShell";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/masuk")({
   head: () => ({
@@ -19,14 +20,23 @@ function Masuk() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
     <AuthLayout title="Selamat datang" subtitle="Masuk untuk melanjutkan ke dasbor keuangan Anda.">
       <form
         className="space-y-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          // TODO: hubungkan ke autentikasi Supabase
-          navigate({ to: "/dasbor" });
+          setErr("");
+          setBusy(true);
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          setBusy(false);
+          if (error) {
+            setErr(error.message === "Invalid login credentials" ? "Email atau kata sandi salah." : error.message);
+            return;
+          }
+          navigate({ to: "/dasbor", replace: true });
         }}
       >
         <label className="block space-y-1.5">
@@ -37,7 +47,8 @@ function Masuk() {
           <span className="text-sm font-medium">Kata sandi</span>
           <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
         </label>
-        <button type="submit" className={`${btnCls} w-full`}>Masuk</button>
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <button type="submit" disabled={busy} className={`${btnCls} w-full`}>{busy ? "Memproses…" : "Masuk"}</button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Belum punya akun?{" "}

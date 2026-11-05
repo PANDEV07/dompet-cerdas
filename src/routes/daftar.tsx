@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
 import { btnCls, inputCls } from "@/components/AppShell";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/daftar")({
   head: () => ({
@@ -19,17 +20,28 @@ function Daftar() {
   const navigate = useNavigate();
   const [f, setF] = useState({ name: "", email: "", password: "", confirm: "" });
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const up = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <AuthLayout title="Buat akun" subtitle="Mulai kelola keuangan pribadi Anda hari ini.">
       <form
         className="space-y-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          setErr("");
           if (f.password.length < 6) return setErr("Kata sandi minimal 6 karakter.");
           if (f.password !== f.confirm) return setErr("Konfirmasi kata sandi tidak cocok.");
-          // TODO: hubungkan ke pendaftaran Supabase
-          navigate({ to: "/dasbor" });
+          setBusy(true);
+          const { data, error } = await supabase.auth.signUp({
+            email: f.email,
+            password: f.password,
+            options: { data: { full_name: f.name.trim() }, emailRedirectTo: window.location.origin + "/dasbor" },
+          });
+          setBusy(false);
+          if (error) return setErr(error.message);
+          if (data.session) navigate({ to: "/dasbor", replace: true });
+          else setSent(true);
         }}
       >
         <label className="block space-y-1.5"><span className="text-sm font-medium">Nama lengkap</span>
@@ -41,7 +53,12 @@ function Daftar() {
         <label className="block space-y-1.5"><span className="text-sm font-medium">Konfirmasi kata sandi</span>
           <input type="password" required value={f.confirm} onChange={up("confirm")} className={inputCls} /></label>
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <button type="submit" className={`${btnCls} w-full`}>Daftar</button>
+        {sent && (
+          <p className="rounded-xl bg-primary-soft p-3 text-sm text-primary-deep">
+            Pendaftaran berhasil. Silakan cek email Anda untuk mengonfirmasi akun, lalu masuk.
+          </p>
+        )}
+        <button type="submit" disabled={busy} className={`${btnCls} w-full`}>{busy ? "Memproses…" : "Daftar"}</button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Sudah punya akun? <Link to="/masuk" className="font-semibold text-primary">Masuk</Link>
