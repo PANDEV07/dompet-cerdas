@@ -25,6 +25,13 @@ export function Logo({ light = false }: { light?: boolean }) {
 
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const signOut = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/masuk", replace: true });
+  };
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar p-5 md:flex md:sticky md:top-0 md:h-screen">
