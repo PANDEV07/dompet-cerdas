@@ -127,3 +127,186 @@ export function useDeleteGoal() {
     onSuccess: done,
   });
 }
+
+
+export type CreditType = "KENDARAAN" | "RUMAH" | "PRIBADI" | "LAINNYA";
+export type CreditMethod = "FLAT" | "ANNUITY" | "EFFECTIVE";
+export type CreditRateType = "FIXED" | "FLOATING";
+
+export type CreditRatePeriodInput = {
+  period_order: number;
+  period_type: CreditRateType;
+  duration_months: number;
+  annual_rate: number;
+};
+
+export type CreditInstallmentInput = {
+  installment_number: number;
+  due_date: string;
+  principal_amount: number;
+  interest_amount: number;
+  installment_amount: number;
+};
+
+export type CreditSimulationInput = {
+  name: string;
+  credit_type: CreditType;
+  asset_price: number;
+  down_payment: number;
+  principal_amount: number;
+  tenor_months: number;
+  calculation_method: CreditMethod;
+  start_date: string;
+  periods: CreditRatePeriodInput[];
+  installments: CreditInstallmentInput[];
+};
+
+export function useCreditSimulations() {
+  return useQuery({
+    queryKey: ["credit_simulations"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("credit_simulations")
+        .select(`
+  *,
+  credit_rate_periods (*),
+  credit_installments (*)
+`)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useAddCreditSimulation() {
+  const done = useInvalidate("credit_simulations");
+
+  return useMutation({
+    mutationFn: async (input: CreditSimulationInput) => {
+      const userId = await uid();
+
+      // 1. Simpan simulasi kredit
+      const { data, error } = await supabase
+        .from("credit_simulations")
+        .insert({
+          user_id: userId,
+          name: input.name,
+          credit_type: input.credit_type,
+          asset_price: input.asset_price,
+          down_payment: input.down_payment,
+          principal_amount: input.principal_amount,
+          tenor_months: input.tenor_months,
+          calculation_method: input.calculation_method,
+          start_date: input.start_date,
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      // 2. Simpan periode bunga
+      const { error: periodError } = await supabase
+        .from("credit_rate_periods")
+        .insert(
+          input.periods.map((period) => ({
+            ...period,
+            simulation_id: data.id,
+            user_id: userId,
+          })),
+        );
+
+      if (periodError) {
+        await supabase
+          .from("credit_simulations")
+          .delete()
+          .eq("id", data.id);
+        throw periodError;
+      }
+
+      // 3. Simpan jadwal angsuran
+      const { error: installmentError } = await supabase
+        .from("credit_installments")
+        .insert(
+          input.installments.map((installment) => ({
+            ...installment,
+            simulation_id: data.id,
+            user_id: userId,
+            status: "PENDING",
+          })),
+        );
+
+      if (installmentError) {
+        await supabase
+          .from("credit_simulations")
+          .delete()
+          .eq("id", data.id);
+        throw installmentError;
+      }
+
+      return data;
+    },
+    onSuccess: done,
+  });
+}
+
+export function useDeleteCreditSimulation() {
+  const done = useInvalidate("credit_simulations");
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("credit_simulations")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: done,
+  });
+}
+
+
+export function usePayCreditInstallment() {
+  const done = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: {
+      installmentId: string;
+      paymentDate?: string;
+      paymentMethod?: string;
+    }) => {
+      const { data, error } = await supabase.rpc(
+        "pay_credit_installment",
+        {
+          p_installment_id: input.installmentId,
+          p_payment_date: input.paymentDate ?? new Date().toISOString().slice(0, 10),
+          p_payment_method: input.paymentMethod ?? "TRANSFER",
+        }
+      );
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      done.invalidateQueries({ queryKey: ["credit_installments"] });
+      done.invalidateQueries({ queryKey: ["credit_simulations"] });
+      done.invalidateQueries({ queryKey: ["transactions"] });
+    },
+  });
+}
+export function useCreditInstallments() {
+  return useQuery({
+    queryKey: ["credit_installments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("credit_installments")
+        .select("*")
+        .order("due_date", { ascending: true });
+
+      if (error) throw error;
+      return data;
+    },
+  });
+}

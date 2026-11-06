@@ -3,7 +3,12 @@ import { useState } from "react";
 import { ArrowDownCircle, ArrowUpCircle, Wallet, Receipt } from "lucide-react";
 import { AppShell, Card, Empty, btnCls } from "@/components/AppShell";
 import { formatRupiah, formatTanggal, inPeriod, summarize, type Period } from "@/lib/finance";
-import { useCategories, useTransactions } from "@/lib/db";
+import {
+  useCategories,
+  useTransactions,
+  useCreditSimulations,
+  useCreditInstallments,
+} from "@/lib/db";
 
 export const Route = createFileRoute("/_authenticated/dasbor")({
   head: () => ({
@@ -26,6 +31,8 @@ const periods: { id: Period; label: string }[] = [
 function Dasbor() {
   const { data: transactions = [], isLoading, error } = useTransactions();
   const { data: categories = [] } = useCategories();
+  const { data: creditSimulations = [] } = useCreditSimulations();
+const { data: creditInstallments = [] } = useCreditInstallments();
   const [period, setPeriod] = useState<Period>("bulanan");
   const total = summarize(transactions);
   const filtered = transactions.filter((t) => inPeriod(t.date, period));
@@ -76,6 +83,88 @@ function Dasbor() {
         <Stat icon={ArrowUpCircle} label="Pengeluaran" value={p.expense} tone="text-expense bg-expense-soft" />
         <Stat icon={Wallet} label="Selisih" value={p.balance} tone="text-primary-deep bg-accent" />
       </div>
+
+{creditSimulations.length > 0 && (
+  <Card className="mt-6">
+    <h3 className="mb-4 font-semibold">Kredit Berjalan</h3>
+
+    <div className="space-y-3">
+      {creditSimulations.map((simulation) => {
+        const installments = creditInstallments
+          .filter((item) => item.simulation_id === simulation.id)
+          .sort(
+            (a, b) =>
+              a.installment_number - b.installment_number
+          );
+
+        const pending = installments.filter(
+          (item) => item.status === "PENDING"
+        );
+
+        const paid = installments.filter(
+          (item) => item.status === "PAID"
+        );
+
+        const nextInstallment = pending[0];
+
+        return (
+          <div
+            key={simulation.id}
+            className="rounded-xl border p-4"
+          >
+            <div className="flex flex-wrap justify-between gap-2">
+              <div>
+                <p className="font-semibold">
+                  {simulation.name}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Pokok pinjaman:{" "}
+                  {formatRupiah(simulation.principal_amount)}
+                </p>
+              </div>
+
+              <span className="text-sm font-medium">
+                {paid.length}/{installments.length} cicilan lunas
+              </span>
+            </div>
+
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width: `${
+                    installments.length > 0
+                      ? (paid.length / installments.length) * 100
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+
+            {nextInstallment ? (
+              <div className="mt-3 text-sm">
+                <p>
+                  Cicilan berikutnya:{" "}
+                  <strong>
+                    {formatRupiah(nextInstallment.installment_amount)}
+                  </strong>
+                </p>
+                <p className="text-muted-foreground">
+                  Jatuh tempo:{" "}
+                  {formatTanggal(nextInstallment.due_date)}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm font-medium text-income">
+                Semua cicilan sudah lunas.
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </Card>
+)}
 
       {error ? (
         <p className="mt-6 rounded-xl bg-expense-soft p-4 text-sm text-expense">Gagal memuat data: {error.message}</p>

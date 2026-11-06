@@ -7,6 +7,7 @@ import {
   PiggyBank,
   LogOut,
   Wallet,
+  Calculator,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ const nav = [
   { to: "/riwayat", label: "Riwayat", icon: History },
   { to: "/kategori", label: "Kategori", icon: Tags },
   { to: "/tabungan", label: "Tabungan", icon: PiggyBank },
+  { to: "/kredit", label: "Simulasi Kredit", icon: Calculator },
 ] as const;
 
 export function Logo({ light = false }: { light?: boolean }) {
@@ -80,7 +82,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {nav.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}

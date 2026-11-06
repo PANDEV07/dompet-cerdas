@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -32,6 +32,149 @@ export type Database = {
           id?: string
           name?: string
           type?: string
+        }
+        Relationships: []
+      }
+      credit_installments: {
+        Row: {
+          created_at: string
+          due_date: string
+          id: string
+          installment_amount: number
+          installment_number: number
+          interest_amount: number
+          paid_at: string | null
+          principal_amount: number
+          simulation_id: string
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          due_date: string
+          id?: string
+          installment_amount: number
+          installment_number: number
+          interest_amount?: number
+          paid_at?: string | null
+          principal_amount?: number
+          simulation_id: string
+          status?: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          due_date?: string
+          id?: string
+          installment_amount?: number
+          installment_number?: number
+          interest_amount?: number
+          paid_at?: string | null
+          principal_amount?: number
+          simulation_id?: string
+          status?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_installments_simulation_id_fkey"
+            columns: ["simulation_id"]
+            isOneToOne: false
+            referencedRelation: "credit_simulations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credit_installments_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_rate_periods: {
+        Row: {
+          annual_rate: number
+          created_at: string
+          duration_months: number
+          id: string
+          period_order: number
+          period_type: string
+          simulation_id: string
+          user_id: string
+        }
+        Insert: {
+          annual_rate: number
+          created_at?: string
+          duration_months: number
+          id?: string
+          period_order: number
+          period_type: string
+          simulation_id: string
+          user_id: string
+        }
+        Update: {
+          annual_rate?: number
+          created_at?: string
+          duration_months?: number
+          id?: string
+          period_order?: number
+          period_type?: string
+          simulation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_rate_periods_simulation_id_fkey"
+            columns: ["simulation_id"]
+            isOneToOne: false
+            referencedRelation: "credit_simulations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_simulations: {
+        Row: {
+          asset_price: number
+          calculation_method: string
+          created_at: string
+          credit_type: string
+          down_payment: number
+          id: string
+          name: string
+          principal_amount: number
+          start_date: string
+          tenor_months: number
+          user_id: string
+        }
+        Insert: {
+          asset_price: number
+          calculation_method: string
+          created_at?: string
+          credit_type: string
+          down_payment?: number
+          id?: string
+          name: string
+          principal_amount: number
+          start_date: string
+          tenor_months: number
+          user_id: string
+        }
+        Update: {
+          asset_price?: number
+          calculation_method?: string
+          created_at?: string
+          credit_type?: string
+          down_payment?: number
+          id?: string
+          name?: string
+          principal_amount?: number
+          start_date?: string
+          tenor_months?: number
+          user_id?: string
         }
         Relationships: []
       }
@@ -138,7 +281,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      pay_credit_installment: {
+        Args: {
+          p_installment_id: string
+          p_payment_date?: string
+          p_payment_method?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
