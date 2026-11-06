@@ -6,7 +6,10 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
+  // ignore build output
   { ignores: ["dist", ".output", ".vinxi"] },
+
+  // main config for .ts/.tsx files
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -29,6 +32,17 @@ export default tseslint.config(
               message:
                 "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
             },
+            {
+              name: "@/integrations/supabase/client.server",
+              importNames: ["supabaseAdmin"],
+              message: "supabaseAdmin is server‑only; do not import in client code.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["**/client.server"],
+              message: "Importing from client.server is prohibited in client code.",
+            },
           ],
         },
       ],
@@ -36,5 +50,15 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+
+  // allow server‑only files to import supabaseAdmin freely
+  {
+    files: ["**/*.server.ts", "**/*.server.tsx"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
+
+  // Prettier plugin
   eslintPluginPrettier,
 );

@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Calculator, Plus, Trash2 } from "lucide-react";
@@ -81,9 +80,7 @@ function calculateSchedule(
         payment =
           monthlyRate === 0
             ? balance / remaining
-            : balance *
-              monthlyRate /
-              (1 - Math.pow(1 + monthlyRate, -remaining));
+            : (balance * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -remaining));
 
         interest = balance * monthlyRate;
         principalPart = payment - interest;
@@ -144,28 +141,28 @@ function Kredit() {
   const [savedInstallments, setSavedInstallments] = useState<any[]>([]);
 
   const handleLoadSimulation = (simulation: any) => {
-  setSavedInstallments(simulation.credit_installments ?? []);
-  setName(simulation.name);
-  setCreditType(simulation.credit_type);
-  setAssetPrice(String(simulation.asset_price));
-  setDownPayment(String(simulation.down_payment));
-  setTenor(String(simulation.tenor_months));
-  setMethod(simulation.calculation_method);
-  setStartDate(simulation.start_date);
+    setSavedInstallments(simulation.credit_installments ?? []);
+    setName(simulation.name);
+    setCreditType(simulation.credit_type);
+    setAssetPrice(String(simulation.asset_price));
+    setDownPayment(String(simulation.down_payment));
+    setTenor(String(simulation.tenor_months));
+    setMethod(simulation.calculation_method);
+    setStartDate(simulation.start_date);
 
-  const savedPeriods = [...(simulation.credit_rate_periods ?? [])]
-    .sort((a, b) => a.period_order - b.period_order)
-    .map((period) => ({
-      period_type: period.period_type,
-      duration_months: period.duration_months,
-      annual_rate: Number(period.annual_rate),
-    }));
+    const savedPeriods = [...(simulation.credit_rate_periods ?? [])]
+      .sort((a, b) => a.period_order - b.period_order)
+      .map((period) => ({
+        period_type: period.period_type,
+        duration_months: period.duration_months,
+        annual_rate: Number(period.annual_rate),
+      }));
 
-  setPeriods(savedPeriods);
-};
+    setPeriods(savedPeriods);
+  };
 
-const price = Math.max(0, parseNominalInput(assetPrice));
-const dp = Math.max(0, parseNominalInput(downPayment));
+  const price = Math.max(0, parseNominalInput(assetPrice));
+  const dp = Math.max(0, parseNominalInput(downPayment));
   const principal = Math.max(0, price - dp);
   const months = Math.max(1, Number(tenor) || 1);
 
@@ -174,77 +171,67 @@ const dp = Math.max(0, parseNominalInput(downPayment));
     [principal, method, periods, months],
   );
 
-  const totalInterest = schedule.reduce(
-    (sum, item) => sum + item.interest,
-    0,
-  );
-  const totalPayment = schedule.reduce(
-    (sum, item) => sum + item.payment,
-    0,
-  );
+  const totalInterest = schedule.reduce((sum, item) => sum + item.interest, 0);
+  const totalPayment = schedule.reduce((sum, item) => sum + item.payment, 0);
 
   const handleSaveSimulation = async () => {
-  if (!name.trim()) {
-    alert("Masukkan nama simulasi terlebih dahulu.");
-    return;
-  }
+    if (!name.trim()) {
+      alert("Masukkan nama simulasi terlebih dahulu.");
+      return;
+    }
 
-  if (!startDate || !schedule.length || !periods.length) {
-    alert("Lengkapi tanggal mulai, periode bunga, dan tenor kredit.");
-    return;
-  }
+    if (!startDate || !schedule.length || !periods.length) {
+      alert("Lengkapi tanggal mulai, periode bunga, dan tenor kredit.");
+      return;
+    }
 
-  if (principal <= 0) {
-    alert("Pokok pinjaman harus lebih dari nol.");
-    return;
-  }
+    if (principal <= 0) {
+      alert("Pokok pinjaman harus lebih dari nol.");
+      return;
+    }
 
-  try {
-    await addCreditSimulation.mutateAsync({
-      name: name.trim(),
-      credit_type: creditType,
-      asset_price: price,
-      down_payment: dp,
-      principal_amount: principal,
-      tenor_months: months,
-      calculation_method: method,
-      start_date: startDate,
+    try {
+      await addCreditSimulation.mutateAsync({
+        name: name.trim(),
+        credit_type: creditType,
+        asset_price: price,
+        down_payment: dp,
+        principal_amount: principal,
+        tenor_months: months,
+        calculation_method: method,
+        start_date: startDate,
 
-      periods: periods.map((period, index) => ({
-        ...period,
-        period_order: index + 1,
-      })),
+        periods: periods.map((period, index) => ({
+          ...period,
+          period_order: index + 1,
+        })),
 
-      installments: schedule.map((row) => {
-        const dueDate = new Date(`${startDate}T00:00:00`);
-        dueDate.setMonth(dueDate.getMonth() + row.month);
+        installments: schedule.map((row) => {
+          const dueDate = new Date(`${startDate}T00:00:00`);
+          dueDate.setMonth(dueDate.getMonth() + row.month);
 
-        const formattedDate = [
-          dueDate.getFullYear(),
-          String(dueDate.getMonth() + 1).padStart(2, "0"),
-          String(dueDate.getDate()).padStart(2, "0"),
-        ].join("-");
+          const formattedDate = [
+            dueDate.getFullYear(),
+            String(dueDate.getMonth() + 1).padStart(2, "0"),
+            String(dueDate.getDate()).padStart(2, "0"),
+          ].join("-");
 
-        return {
-          installment_number: row.month,
-          due_date: formattedDate,
-          principal_amount: row.principal,
-          interest_amount: row.interest,
-          installment_amount: row.payment,
-        };
-      }),
-    });
+          return {
+            installment_number: row.month,
+            due_date: formattedDate,
+            principal_amount: row.principal,
+            interest_amount: row.interest,
+            installment_amount: row.payment,
+          };
+        }),
+      });
 
-    alert("Simulasi kredit berhasil disimpan!");
-  } catch (error) {
-    console.error(error);
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Gagal menyimpan simulasi kredit.",
-    );
-  }
-};
+      alert("Simulasi kredit berhasil disimpan!");
+    } catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : "Gagal menyimpan simulasi kredit.");
+    }
+  };
 
   const addPeriod = () => {
     setPeriods((old) => [
@@ -257,69 +244,54 @@ const dp = Math.max(0, parseNominalInput(downPayment));
     ]);
   };
 
-  const updatePeriod = (
-    index: number,
-    changes: Partial<Period>,
-  ) => {
-    setPeriods((old) =>
-      old.map((period, i) =>
-        i === index ? { ...period, ...changes } : period,
-      ),
-    );
+  const updatePeriod = (index: number, changes: Partial<Period>) => {
+    setPeriods((old) => old.map((period, i) => (i === index ? { ...period, ...changes } : period)));
   };
 
   return (
     <AppShell title="Simulasi Kredit">
       <Card className="mb-5">
-  <div className="flex items-center justify-between mb-4">
-    <h2 className="text-lg font-bold">Simulasi Kredit Tersimpan</h2>
-    <span className="text-xs text-muted-foreground">
-      {savedSimulations.length} simulasi
-    </span>
-  </div>
-
-  {isLoadingSimulations ? (
-    <p className="text-sm text-muted-foreground">
-      Memuat simulasi...
-    </p>
-  ) : simulationsError ? (
-    <p className="text-sm text-expense">
-      Gagal memuat simulasi: {simulationsError.message}
-    </p>
-  ) : savedSimulations.length === 0 ? (
-    <p className="text-sm text-muted-foreground">
-      Belum ada simulasi kredit tersimpan.
-    </p>
-  ) : (
-    <div className="space-y-3">
-      {savedSimulations.map((simulation) => (
-       <div
-  key={simulation.id}
-  onClick={() => handleLoadSimulation(simulation)}
-  role="button"
-  tabIndex={0}
-  onKeyDown={(e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      handleLoadSimulation(simulation);
-    }
-  }}
-  className="flex items-center justify-between gap-3 rounded-xl border p-3 cursor-pointer hover:bg-muted/50 transition"
->
-          <div>
-            <p className="font-semibold">{simulation.name}</p>
-            <p className="text-sm text-muted-foreground">
-              {simulation.credit_type} · {simulation.tenor_months} bulan
-            </p>
-            <p className="text-sm">
-              Pokok pinjaman: {money(Number(simulation.principal_amount))}
-            </p>
-          </div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">Simulasi Kredit Tersimpan</h2>
+          <span className="text-xs text-muted-foreground">{savedSimulations.length} simulasi</span>
         </div>
-      ))}
-    </div>
-  )}
-</Card>
+
+        {isLoadingSimulations ? (
+          <p className="text-sm text-muted-foreground">Memuat simulasi...</p>
+        ) : simulationsError ? (
+          <p className="text-sm text-expense">Gagal memuat simulasi: {simulationsError.message}</p>
+        ) : savedSimulations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Belum ada simulasi kredit tersimpan.</p>
+        ) : (
+          <div className="space-y-3">
+            {savedSimulations.map((simulation) => (
+              <div
+                key={simulation.id}
+                onClick={() => handleLoadSimulation(simulation)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleLoadSimulation(simulation);
+                  }
+                }}
+                className="flex items-center justify-between gap-3 rounded-xl border p-3 cursor-pointer hover:bg-muted/50 transition"
+              >
+                <div>
+                  <p className="font-semibold">{simulation.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {simulation.credit_type} · {simulation.tenor_months} bulan
+                  </p>
+                  <p className="text-sm">
+                    Pokok pinjaman: {money(Number(simulation.principal_amount))}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
         <Card>
           <h2 className="mb-5 flex items-center gap-2 text-lg font-bold">
@@ -329,9 +301,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
 
           <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Nama simulasi
-              </label>
+              <label className="mb-1 block text-sm font-medium">Nama simulasi</label>
               <input
                 className={inputCls}
                 value={name}
@@ -341,9 +311,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Jenis kredit
-              </label>
+              <label className="mb-1 block text-sm font-medium">Jenis kredit</label>
               <select
                 className={inputCls}
                 value={creditType}
@@ -360,32 +328,28 @@ const dp = Math.max(0, parseNominalInput(downPayment));
               <label className="mb-1 block text-sm font-medium">
                 Harga barang / jumlah pinjaman (Rp)
               </label>
-                <input
-                    className={inputCls}
-                    type="text"
-                    inputMode="numeric"
-                    value={formatNominalInput(assetPrice)}
-                    onChange={(e) => setAssetPrice(e.target.value.replace(/\D/g, ""))}
-                    />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Uang muka / DP (Rp)
-              </label>
               <input
-                    className={inputCls}
-                    type="text"
-                    inputMode="numeric"
-                    value={formatNominalInput(downPayment)}
-                    onChange={(e) => setDownPayment(e.target.value.replace(/\D/g, ""))}
-                    />
+                className={inputCls}
+                type="text"
+                inputMode="numeric"
+                value={formatNominalInput(assetPrice)}
+                onChange={(e) => setAssetPrice(e.target.value.replace(/\D/g, ""))}
+              />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Tenor (bulan)
-              </label>
+              <label className="mb-1 block text-sm font-medium">Uang muka / DP (Rp)</label>
+              <input
+                className={inputCls}
+                type="text"
+                inputMode="numeric"
+                value={formatNominalInput(downPayment)}
+                onChange={(e) => setDownPayment(e.target.value.replace(/\D/g, ""))}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">Tenor (bulan)</label>
               <input
                 className={inputCls}
                 type="number"
@@ -397,15 +361,11 @@ const dp = Math.max(0, parseNominalInput(downPayment));
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Metode perhitungan
-              </label>
+              <label className="mb-1 block text-sm font-medium">Metode perhitungan</label>
               <select
                 className={inputCls}
                 value={method}
-                onChange={(e) =>
-                  setMethod(e.target.value as CreditMethod)
-                }
+                onChange={(e) => setMethod(e.target.value as CreditMethod)}
               >
                 <option value="FLAT">Flat</option>
                 <option value="ANNUITY">Anuitas</option>
@@ -414,9 +374,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Tanggal mulai kredit
-              </label>
+              <label className="mb-1 block text-sm font-medium">Tanggal mulai kredit</label>
               <input
                 className={inputCls}
                 type="date"
@@ -431,11 +389,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
           <Card>
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-bold text-lg">Periode Bunga</h2>
-              <button
-                type="button"
-                className={btnCls}
-                onClick={addPeriod}
-              >
+              <button type="button" className={btnCls} onClick={addPeriod}>
                 <Plus className="h-4 w-4" />
                 Tambah
               </button>
@@ -443,22 +397,13 @@ const dp = Math.max(0, parseNominalInput(downPayment));
 
             <div className="mt-4 space-y-4">
               {periods.map((period, index) => (
-                <div
-                  key={index}
-                  className="rounded-xl border p-4 space-y-3"
-                >
+                <div key={index} className="rounded-xl border p-4 space-y-3">
                   <div className="flex justify-between">
-                    <strong className="text-sm">
-                      Periode {index + 1}
-                    </strong>
+                    <strong className="text-sm">Periode {index + 1}</strong>
                     {periods.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setPeriods((old) =>
-                            old.filter((_, i) => i !== index),
-                          )
-                        }
+                        onClick={() => setPeriods((old) => old.filter((_, i) => i !== index))}
                         className="text-destructive"
                         aria-label="Hapus periode"
                       >
@@ -482,9 +427,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="mb-1 block text-xs">
-                        Durasi (bulan)
-                      </label>
+                      <label className="mb-1 block text-xs">Durasi (bulan)</label>
                       <input
                         className={inputCls}
                         type="number"
@@ -499,9 +442,7 @@ const dp = Math.max(0, parseNominalInput(downPayment));
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs">
-                        Bunga per tahun (%)
-                      </label>
+                      <label className="mb-1 block text-xs">Bunga per tahun (%)</label>
                       <input
                         className={inputCls}
                         type="number"
@@ -524,33 +465,24 @@ const dp = Math.max(0, parseNominalInput(downPayment));
 
           <Card>
             <h2 className="font-bold text-lg">Ringkasan Simulasi</h2>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Pokok pinjaman
-            </p>
+            <p className="mt-4 text-sm text-muted-foreground">Pokok pinjaman</p>
             <p className="text-xl font-bold">{money(principal)}</p>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-primary-soft p-3">
-                <p className="text-xs text-muted-foreground">
-                  Total bunga
-                </p>
+                <p className="text-xs text-muted-foreground">Total bunga</p>
                 <p className="mt-1 font-bold">{money(totalInterest)}</p>
               </div>
               <div className="rounded-xl bg-primary-soft p-3">
-                <p className="text-xs text-muted-foreground">
-                  Total pembayaran
-                </p>
+                <p className="text-xs text-muted-foreground">Total pembayaran</p>
                 <p className="mt-1 font-bold">{money(totalPayment)}</p>
               </div>
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
               Total durasi periode bunga:{" "}
-              {periods.reduce(
-                (sum, period) => sum + period.duration_months,
-                0,
-              )}{" "}
-              bulan. Tenor kredit: {months} bulan.
+              {periods.reduce((sum, period) => sum + period.duration_months, 0)} bulan. Tenor
+              kredit: {months} bulan.
             </p>
           </Card>
         </div>
@@ -572,70 +504,56 @@ const dp = Math.max(0, parseNominalInput(downPayment));
                 <th className="p-3">Aksi</th>
               </tr>
             </thead>
-<tbody>
-  {savedInstallments.map((installment) => (
-    <tr key={installment.id} className="border-b">
-      <td className="p-3">
-        {installment.installment_number}
-      </td>
-      <td className="p-3">
-        {new Date(installment.due_date).toLocaleDateString("id-ID")}
-      </td>
-      <td className="p-3">
-        {money(Number(installment.principal_amount))}
-      </td>
-      <td className="p-3">
-        {money(Number(installment.interest_amount))}
-      </td>
-      <td className="p-3 font-semibold">
-        {money(Number(installment.installment_amount))}
-      </td>
-      <td className="p-3">
-        {installment.status}
-      </td>
-      <td className="p-3">
-        {installment.status === "PENDING" ? (
-          <button
-            type="button"
-            onClick={async () => {
-              if (!confirm("Bayar angsuran ini sekarang?")) return;
+            <tbody>
+              {savedInstallments.map((installment) => (
+                <tr key={installment.id} className="border-b">
+                  <td className="p-3">{installment.installment_number}</td>
+                  <td className="p-3">
+                    {new Date(installment.due_date).toLocaleDateString("id-ID")}
+                  </td>
+                  <td className="p-3">{money(Number(installment.principal_amount))}</td>
+                  <td className="p-3">{money(Number(installment.interest_amount))}</td>
+                  <td className="p-3 font-semibold">
+                    {money(Number(installment.installment_amount))}
+                  </td>
+                  <td className="p-3">{installment.status}</td>
+                  <td className="p-3">
+                    {installment.status === "PENDING" ? (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!confirm("Bayar angsuran ini sekarang?")) return;
 
-              try {
-                await payCreditInstallment.mutateAsync({
-                  installmentId: installment.id,
-                });
+                          try {
+                            await payCreditInstallment.mutateAsync({
+                              installmentId: installment.id,
+                            });
 
-                setSavedInstallments((previous) =>
-                  previous.map((item) =>
-                    item.id === installment.id
-                      ? { ...item, status: "PAID" }
-                      : item
-                  )
-                );
+                            setSavedInstallments((previous) =>
+                              previous.map((item) =>
+                                item.id === installment.id ? { ...item, status: "PAID" } : item,
+                              ),
+                            );
 
-                alert("Angsuran berhasil dibayar!");
-              } catch (error) {
-                alert(
-                  error instanceof Error
-                    ? error.message
-                    : "Gagal membayar angsuran."
-                );
-              }
-            }}
-            disabled={payCreditInstallment.isPending}
-            className={btnCls}
-          >
-            Bayar
-          </button>
-        ) : (
-          <span className="text-green-600 font-semibold">
-            Lunas
-          </span>
-        )}
-      </td>
-    </tr>
-  ))}
-</tbody>
+                            alert("Angsuran berhasil dibayar!");
+                          } catch (error) {
+                            alert(
+                              error instanceof Error ? error.message : "Gagal membayar angsuran.",
+                            );
+                          }
+                        }}
+                        disabled={payCreditInstallment.isPending}
+                        className={btnCls}
+                      >
+                        Bayar
+                      </button>
+                    ) : (
+                      <span className="text-green-600 font-semibold">Lunas</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
 
@@ -644,26 +562,22 @@ const dp = Math.max(0, parseNominalInput(downPayment));
             Masukkan jumlah pinjaman untuk melihat angsuran.
           </p>
         )}
-<div className="mt-6 flex justify-end">
-  <button
-    type="button"
-    onClick={handleSaveSimulation}
-    disabled={addCreditSimulation.isPending || schedule.length === 0}
-    className={btnCls}
-  >
-    {addCreditSimulation.isPending
-      ? "Menyimpan..."
-      : "Simpan Simulasi"}
-  </button>
-</div>
-
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            onClick={handleSaveSimulation}
+            disabled={addCreditSimulation.isPending || schedule.length === 0}
+            className={btnCls}
+          >
+            {addCreditSimulation.isPending ? "Menyimpan..." : "Simpan Simulasi"}
+          </button>
+        </div>
       </Card>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Hasil ini merupakan estimasi simulasi, bukan penawaran kredit.
-        Belum termasuk biaya administrasi, provisi, asuransi, dan biaya
-        lainnya. Untuk bunga floating, hasil menggunakan asumsi bunga
-        yang dimasukkan pengguna.
+        Hasil ini merupakan estimasi simulasi, bukan penawaran kredit. Belum termasuk biaya
+        administrasi, provisi, asuransi, dan biaya lainnya. Untuk bunga floating, hasil menggunakan
+        asumsi bunga yang dimasukkan pengguna.
       </p>
     </AppShell>
   );

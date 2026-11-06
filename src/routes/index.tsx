@@ -9,7 +9,10 @@ export const Route = createFileRoute("/")({
       { title: "MyFinance — Keuangan Pribadi" },
       { name: "description", content: "Aplikasi pengelola keuangan pribadi berbahasa Indonesia." },
       { property: "og:title", content: "MyFinance — Keuangan Pribadi" },
-      { property: "og:description", content: "Aplikasi pengelola keuangan pribadi berbahasa Indonesia." },
+      {
+        property: "og:description",
+        content: "Aplikasi pengelola keuangan pribadi berbahasa Indonesia.",
+      },
     ],
   }),
 });

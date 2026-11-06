@@ -33,7 +33,11 @@ function Masuk() {
           const { error } = await supabase.auth.signInWithPassword({ email, password });
           setBusy(false);
           if (error) {
-            setErr(error.message === "Invalid login credentials" ? "Email atau kata sandi salah." : error.message);
+            setErr(
+              error.message === "Invalid login credentials"
+                ? "Email atau kata sandi salah."
+                : error.message,
+            );
             return;
           }
           navigate({ to: "/dasbor", replace: true });
@@ -41,18 +45,36 @@ function Masuk() {
       >
         <label className="block space-y-1.5">
           <span className="text-sm font-medium">Email</span>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="nama@email.com" />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputCls}
+            placeholder="nama@email.com"
+          />
         </label>
         <label className="block space-y-1.5">
           <span className="text-sm font-medium">Kata sandi</span>
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputCls}
+            placeholder="••••••••"
+          />
         </label>
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <button type="submit" disabled={busy} className={`${btnCls} w-full`}>{busy ? "Memproses…" : "Masuk"}</button>
+        <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
+          {busy ? "Memproses…" : "Masuk"}
+        </button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Belum punya akun?{" "}
-        <Link to="/daftar" className="font-semibold text-primary">Daftar sekarang</Link>
+        <Link to="/daftar" className="font-semibold text-primary">
+          Daftar sekarang
+        </Link>
       </p>
     </AuthLayout>
   );

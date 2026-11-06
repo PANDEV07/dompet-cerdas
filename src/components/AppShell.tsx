@@ -28,7 +28,9 @@ export function Logo({ light = false }: { light?: boolean }) {
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
         <Wallet className="h-5 w-5" />
       </span>
-      <span className={`font-display text-xl font-bold ${light ? "text-sidebar-foreground" : "text-primary-deep"}`}>
+      <span
+        className={`font-display text-xl font-bold ${light ? "text-sidebar-foreground" : "text-primary-deep"}`}
+      >
         MyFinance
       </span>
     </div>
@@ -70,7 +72,9 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
 
       <div className="flex-1 pb-24 md:pb-0">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:px-8 md:py-5">
-          <div className="md:hidden"><Logo /></div>
+          <div className="md:hidden">
+            <Logo />
+          </div>
           <h1 className="hidden text-2xl font-bold md:block">{title}</h1>
           <button onClick={signOut} className="text-muted-foreground md:hidden" aria-label="Keluar">
             <LogOut className="h-5 w-5" />
@@ -99,10 +103,22 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border bg-card p-5 shadow-soft ${className}`}>{children}</div>;
+  return (
+    <div className={`rounded-2xl border bg-card p-5 shadow-soft ${className}`}>{children}</div>
+  );
 }
 
-export function Empty({ icon: Icon, title, text, action }: { icon: typeof Wallet; title: string; text: string; action?: ReactNode }) {
+export function Empty({
+  icon: Icon,
+  title,
+  text,
+  action,
+}: {
+  icon: typeof Wallet;
+  title: string;
+  text: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary">

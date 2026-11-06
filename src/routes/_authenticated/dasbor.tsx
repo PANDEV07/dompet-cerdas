@@ -32,7 +32,7 @@ function Dasbor() {
   const { data: transactions = [], isLoading, error } = useTransactions();
   const { data: categories = [] } = useCategories();
   const { data: creditSimulations = [] } = useCreditSimulations();
-const { data: creditInstallments = [] } = useCreditInstallments();
+  const { data: creditInstallments = [] } = useCreditInstallments();
   const [period, setPeriod] = useState<Period>("bulanan");
   const total = summarize(transactions);
   const filtered = transactions.filter((t) => inPeriod(t.date, period));
@@ -40,17 +40,21 @@ const { data: creditInstallments = [] } = useCreditInstallments();
   const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "Tanpa kategori";
 
   const byCat = Object.entries(
-    filtered.filter((t) => t.type === "pengeluaran").reduce<Record<string, number>>((a, t) => {
-      a[t.categoryId] = (a[t.categoryId] ?? 0) + t.amount;
-      return a;
-    }, {}),
+    filtered
+      .filter((t) => t.type === "pengeluaran")
+      .reduce<Record<string, number>>((a, t) => {
+        a[t.categoryId] = (a[t.categoryId] ?? 0) + t.amount;
+        return a;
+      }, {}),
   ).sort((a, b) => b[1] - a[1]);
 
   return (
     <AppShell title="Dasbor">
       <div className="rounded-3xl bg-hero p-6 text-primary-foreground shadow-soft md:p-8">
         <p className="text-sm text-primary-foreground/80">Total saldo</p>
-        <p className="mt-1 font-display text-3xl font-bold md:text-4xl">{formatRupiah(total.balance)}</p>
+        <p className="mt-1 font-display text-3xl font-bold md:text-4xl">
+          {formatRupiah(total.balance)}
+        </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-primary-foreground/10 p-3">
             <p className="text-xs text-primary-foreground/75">Pemasukan</p>
@@ -79,95 +83,89 @@ const { data: creditInstallments = [] } = useCreditInstallments();
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        <Stat icon={ArrowDownCircle} label="Pemasukan" value={p.income} tone="text-income bg-primary-soft" />
-        <Stat icon={ArrowUpCircle} label="Pengeluaran" value={p.expense} tone="text-expense bg-expense-soft" />
+        <Stat
+          icon={ArrowDownCircle}
+          label="Pemasukan"
+          value={p.income}
+          tone="text-income bg-primary-soft"
+        />
+        <Stat
+          icon={ArrowUpCircle}
+          label="Pengeluaran"
+          value={p.expense}
+          tone="text-expense bg-expense-soft"
+        />
         <Stat icon={Wallet} label="Selisih" value={p.balance} tone="text-primary-deep bg-accent" />
       </div>
 
-{creditSimulations.length > 0 && (
-  <Card className="mt-6">
-    <h3 className="mb-4 font-semibold">Kredit Berjalan</h3>
+      {creditSimulations.length > 0 && (
+        <Card className="mt-6">
+          <h3 className="mb-4 font-semibold">Kredit Berjalan</h3>
 
-    <div className="space-y-3">
-      {creditSimulations.map((simulation) => {
-        const installments = creditInstallments
-          .filter((item) => item.simulation_id === simulation.id)
-          .sort(
-            (a, b) =>
-              a.installment_number - b.installment_number
-          );
+          <div className="space-y-3">
+            {creditSimulations.map((simulation) => {
+              const installments = creditInstallments
+                .filter((item) => item.simulation_id === simulation.id)
+                .sort((a, b) => a.installment_number - b.installment_number);
 
-        const pending = installments.filter(
-          (item) => item.status === "PENDING"
-        );
+              const pending = installments.filter((item) => item.status === "PENDING");
 
-        const paid = installments.filter(
-          (item) => item.status === "PAID"
-        );
+              const paid = installments.filter((item) => item.status === "PAID");
 
-        const nextInstallment = pending[0];
+              const nextInstallment = pending[0];
 
-        return (
-          <div
-            key={simulation.id}
-            className="rounded-xl border p-4"
-          >
-            <div className="flex flex-wrap justify-between gap-2">
-              <div>
-                <p className="font-semibold">
-                  {simulation.name}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Pokok pinjaman:{" "}
-                  {formatRupiah(simulation.principal_amount)}
-                </p>
-              </div>
+              return (
+                <div key={simulation.id} className="rounded-xl border p-4">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">{simulation.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Pokok pinjaman: {formatRupiah(simulation.principal_amount)}
+                      </p>
+                    </div>
 
-              <span className="text-sm font-medium">
-                {paid.length}/{installments.length} cicilan lunas
-              </span>
-            </div>
+                    <span className="text-sm font-medium">
+                      {paid.length}/{installments.length} cicilan lunas
+                    </span>
+                  </div>
 
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{
-                  width: `${
-                    installments.length > 0
-                      ? (paid.length / installments.length) * 100
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{
+                        width: `${
+                          installments.length > 0 ? (paid.length / installments.length) * 100 : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
 
-            {nextInstallment ? (
-              <div className="mt-3 text-sm">
-                <p>
-                  Cicilan berikutnya:{" "}
-                  <strong>
-                    {formatRupiah(nextInstallment.installment_amount)}
-                  </strong>
-                </p>
-                <p className="text-muted-foreground">
-                  Jatuh tempo:{" "}
-                  {formatTanggal(nextInstallment.due_date)}
-                </p>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm font-medium text-income">
-                Semua cicilan sudah lunas.
-              </p>
-            )}
+                  {nextInstallment ? (
+                    <div className="mt-3 text-sm">
+                      <p>
+                        Cicilan berikutnya:{" "}
+                        <strong>{formatRupiah(nextInstallment.installment_amount)}</strong>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Jatuh tempo: {formatTanggal(nextInstallment.due_date)}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm font-medium text-income">
+                      Semua cicilan sudah lunas.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        );
-      })}
-    </div>
-  </Card>
-)}
+        </Card>
+      )}
 
       {error ? (
-        <p className="mt-6 rounded-xl bg-expense-soft p-4 text-sm text-expense">Gagal memuat data: {error.message}</p>
+        <p className="mt-6 rounded-xl bg-expense-soft p-4 text-sm text-expense">
+          Gagal memuat data: {error.message}
+        </p>
       ) : isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">Memuat data…</p>
       ) : filtered.length === 0 ? (
@@ -176,7 +174,11 @@ const { data: creditInstallments = [] } = useCreditInstallments();
             icon={Receipt}
             title="Belum ada transaksi pada periode ini"
             text="Laporan akan muncul setelah Anda mencatat pemasukan atau pengeluaran."
-            action={<Link to="/transaksi" className={btnCls}>Catat transaksi</Link>}
+            action={
+              <Link to="/transaksi" className={btnCls}>
+                Catat transaksi
+              </Link>
+            }
           />
         </div>
       ) : (
@@ -189,9 +191,15 @@ const { data: creditInstallments = [] } = useCreditInstallments();
               <ul className="mt-4 space-y-3">
                 {byCat.map(([id, amt]) => (
                   <li key={id}>
-                    <div className="flex justify-between text-sm"><span>{catName(id)}</span><span className="font-medium">{formatRupiah(amt)}</span></div>
+                    <div className="flex justify-between text-sm">
+                      <span>{catName(id)}</span>
+                      <span className="font-medium">{formatRupiah(amt)}</span>
+                    </div>
                     <div className="mt-1.5 h-2 rounded-full bg-muted">
-                      <div className="h-2 rounded-full bg-primary" style={{ width: `${(amt / p.expense) * 100}%` }} />
+                      <div
+                        className="h-2 rounded-full bg-primary"
+                        style={{ width: `${(amt / p.expense) * 100}%` }}
+                      />
                     </div>
                   </li>
                 ))}
@@ -201,7 +209,9 @@ const { data: creditInstallments = [] } = useCreditInstallments();
           <Card>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Transaksi terbaru</h3>
-              <Link to="/riwayat" className="text-sm font-medium text-primary">Lihat semua</Link>
+              <Link to="/riwayat" className="text-sm font-medium text-primary">
+                Lihat semua
+              </Link>
             </div>
             <ul className="mt-3 divide-y">
               {filtered.slice(0, 5).map((t) => (
@@ -210,8 +220,11 @@ const { data: creditInstallments = [] } = useCreditInstallments();
                     <p className="font-medium">{t.note || catName(t.categoryId)}</p>
                     <p className="text-xs text-muted-foreground">{formatTanggal(t.date)}</p>
                   </div>
-                  <span className={`font-semibold ${t.type === "pemasukan" ? "text-income" : "text-expense"}`}>
-                    {t.type === "pemasukan" ? "+" : "−"}{formatRupiah(t.amount)}
+                  <span
+                    className={`font-semibold ${t.type === "pemasukan" ? "text-income" : "text-expense"}`}
+                  >
+                    {t.type === "pemasukan" ? "+" : "−"}
+                    {formatRupiah(t.amount)}
                   </span>
                 </li>
               ))}
@@ -223,10 +236,22 @@ const { data: creditInstallments = [] } = useCreditInstallments();
   );
 }
 
-function Stat({ icon: Icon, label, value, tone }: { icon: typeof Wallet; label: string; value: number; tone: string }) {
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: typeof Wallet;
+  label: string;
+  value: number;
+  tone: string;
+}) {
   return (
     <Card className="flex items-center gap-4">
-      <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon className="h-6 w-6" /></span>
+      <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}>
+        <Icon className="h-6 w-6" />
+      </span>
       <div>
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="font-display text-lg font-bold">{formatRupiah(value)}</p>
