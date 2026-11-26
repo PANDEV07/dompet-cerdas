@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#1f8a55" },
+      { name: "theme-color", content: "#1d5bff" },
       { title: "MyFinance" },
       { name: "description", content: "Aplikasi pengelola keuangan pribadi." },
       { property: "og:type", content: "website" },

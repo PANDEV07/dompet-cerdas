@@ -6,11 +6,40 @@ export interface Transaction {
   categoryId: string;
   note: string;
   date: string; // YYYY-MM-DD
+  receiptPath?: string | null;
+  receiptMimeType?: string | null;
+  receiptSize?: number | null;
+  receiptUploadedAt?: string | null;
 }
 export interface Category {
   id: string;
   name: string;
   type: TxType;
+  isSystem: boolean;
+  userId: string | null;
+}
+
+export const CATEGORY_NAME_MIN_LENGTH = 1;
+export const CATEGORY_NAME_MAX_LENGTH = 60;
+
+/** Normalize a category name (trimmed, lowercase) for case-insensitive duplicate checks. */
+export const normalizeCategoryName = (name: string) => name.trim().toLowerCase();
+
+/** Validate and trim a category name according to database rules (1-60 chars after trim). */
+export function validateCategoryName(
+  rawName: string,
+): { valid: true; name: string } | { valid: false; error: string } {
+  const name = rawName.trim();
+  if (name.length < CATEGORY_NAME_MIN_LENGTH) {
+    return { valid: false, error: "Nama kategori wajib diisi." };
+  }
+  if (name.length > CATEGORY_NAME_MAX_LENGTH) {
+    return {
+      valid: false,
+      error: `Nama kategori maksimal ${CATEGORY_NAME_MAX_LENGTH} karakter.`,
+    };
+  }
+  return { valid: true, name };
 }
 export interface Goal {
   id: string;
@@ -39,6 +68,23 @@ export const todayISO = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
+
+/** Validate that a date string is YYYY-MM-DD and represents a real calendar date. */
+export function isValidDateISO(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const parts = dateStr.split("-").map(Number);
+  const y = parts[0];
+  const m = parts[1];
+  const d = parts[2];
+  if (y === undefined || m === undefined || d === undefined) return false;
+  const date = new Date(`${dateStr}T00:00:00`);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getFullYear() === y &&
+    date.getMonth() + 1 === m &&
+    date.getDate() === d
+  );
+}
 
 export type Period = "harian" | "mingguan" | "bulanan";
 export function inPeriod(date: string, period: Period, now = new Date()) {

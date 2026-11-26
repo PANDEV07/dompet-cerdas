@@ -1,8 +1,6 @@
-﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18";
   };
@@ -12,20 +10,26 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
+          is_system: boolean;
           name: string;
           type: string;
+          user_id: string | null;
         };
         Insert: {
           created_at?: string;
           id?: string;
+          is_system?: boolean;
           name: string;
           type: string;
+          user_id?: string | null;
         };
         Update: {
           created_at?: string;
           id?: string;
+          is_system?: boolean;
           name?: string;
           type?: string;
+          user_id?: string | null;
         };
         Relationships: [];
       };
@@ -86,7 +90,7 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "transactions";
             referencedColumns: ["id"];
-          },
+          }
         ];
       };
       credit_rate_periods: {
@@ -127,7 +131,7 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "credit_simulations";
             referencedColumns: ["id"];
-          },
+          }
         ];
       };
       credit_simulations: {
@@ -234,6 +238,10 @@ export type Database = {
           description: string | null;
           id: string;
           payment_method: string | null;
+          receipt_mime_type: string | null;
+          receipt_path: string | null;
+          receipt_size: number | null;
+          receipt_uploaded_at: string | null;
           transaction_date: string;
           type: string;
           user_id: string;
@@ -245,6 +253,10 @@ export type Database = {
           description?: string | null;
           id?: string;
           payment_method?: string | null;
+          receipt_mime_type?: string | null;
+          receipt_path?: string | null;
+          receipt_size?: number | null;
+          receipt_uploaded_at?: string | null;
           transaction_date?: string;
           type: string;
           user_id: string;
@@ -256,25 +268,85 @@ export type Database = {
           description?: string | null;
           id?: string;
           payment_method?: string | null;
+          receipt_mime_type?: string | null;
+          receipt_path?: string | null;
+          receipt_size?: number | null;
+          receipt_uploaded_at?: string | null;
           transaction_date?: string;
           type?: string;
           user_id?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "transactions_category_id_fkey";
-            columns: ["category_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
+      };
+      opening_balances: {
+        Row: {
+          user_id: string;
+          amount: number;
+          effective_date: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          amount: number;
+          effective_date: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          amount?: number;
+          effective_date?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
+    Views: {};
     Functions: {
+      create_credit_simulation: {
+        Args: {
+          p_name: string;
+          p_credit_type: string;
+          p_asset_price: number;
+          p_down_payment: number;
+          p_principal_amount: number;
+          p_tenor_months: number;
+          p_calculation_method: string;
+          p_start_date: string;
+          p_periods: Json;
+          p_installments: Json;
+        };
+        Returns: string;
+      };
+      create_transaction: {
+        Args: {
+          p_type: string;
+          p_amount: number;
+          p_transaction_date: string;
+          p_category_id?: string | null;
+          p_description?: string | null;
+          p_payment_method?: string | null;
+          p_receipt_path?: string | null;
+          p_receipt_mime_type?: string | null;
+          p_receipt_size?: number | null;
+          p_receipt_uploaded_at?: string | null;
+        };
+        Returns: string;
+      };
+      delete_credit_simulation: {
+        Args: {
+          p_simulation_id: string;
+        };
+        Returns: undefined;
+      };
+      delete_transaction: {
+        Args: {
+          p_transaction_id: string;
+        };
+        Returns: string;
+      };
       pay_credit_installment: {
         Args: {
           p_installment_id: string;
@@ -283,13 +355,54 @@ export type Database = {
         };
         Returns: string;
       };
+      update_credit_simulation: {
+        Args: {
+          p_simulation_id: string;
+          p_name: string;
+          p_credit_type: string;
+          p_asset_price?: number;
+          p_down_payment?: number;
+          p_principal_amount?: number;
+          p_tenor_months?: number;
+          p_calculation_method?: string;
+          p_start_date?: string;
+          p_periods?: Json | null;
+          p_installments?: Json | null;
+        };
+        Returns: string;
+      };
+      update_transaction: {
+        Args: {
+          p_transaction_id: string;
+          p_type: string;
+          p_amount: number;
+          p_transaction_date: string;
+          p_category_id?: string | null;
+          p_description?: string | null;
+          p_payment_method?: string | null;
+        };
+        Returns: string;
+      };
+      update_transaction_receipt: {
+        Args: {
+          p_transaction_id: string;
+          p_receipt_path?: string | null;
+          p_receipt_mime_type?: string | null;
+          p_receipt_size?: number | null;
+          p_receipt_uploaded_at?: string | null;
+        };
+        Returns: string;
+      };
+      upsert_opening_balance: {
+        Args: {
+          p_amount: number;
+          p_effective_date: string;
+        };
+        Returns: undefined;
+      };
     };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+    Enums: {};
+    CompositeTypes: {};
   };
 };
 
@@ -301,108 +414,50 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
+  TableName extends (DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
-    }
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends { Row: infer R }
     ? R
     : never
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
-      }
-      ? R
-      : never
-    : never;
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends { Row: infer R }
+    ? R
+    : never
+  : never;
 
 export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
-    }
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends { Insert: infer I }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
-      }
-      ? I
-      : never
-    : never;
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends { Insert: infer I }
+    ? I
+    : never
+  : never;
 
 export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
-    }
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends { Update: infer U }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
-      }
-      ? U
-      : never
-    : never;
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends { Update: infer U }
+    ? U
+    : never
+  : never;
 
 export const Constants = {
   public: {
