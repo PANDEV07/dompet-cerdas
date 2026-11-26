@@ -22,6 +22,7 @@ import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authentic
 import { Route as AuthenticatedRiwayatRouteImport } from './routes/_authenticated/riwayat'
 import { Route as AuthenticatedTabunganRouteImport } from './routes/_authenticated/tabungan'
 import { Route as AuthenticatedTransaksiRouteImport } from './routes/_authenticated/transaksi'
+import { Route as AuthenticatedUtangPiutangRouteImport } from './routes/_authenticated/utang-piutang'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -87,6 +88,12 @@ const AuthenticatedTransaksiRoute = AuthenticatedTransaksiRouteImport.update({
   path: '/transaksi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedUtangPiutangRoute =
+  AuthenticatedUtangPiutangRouteImport.update({
+    id: '/utang-piutang',
+    path: '/utang-piutang',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
   '/transaksi': typeof AuthenticatedTransaksiRoute
+  '/utang-piutang': typeof AuthenticatedUtangPiutangRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,6 +123,7 @@ export interface FileRoutesByTo {
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
   '/transaksi': typeof AuthenticatedTransaksiRoute
+  '/utang-piutang': typeof AuthenticatedUtangPiutangRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,6 +140,7 @@ export interface FileRoutesById {
   '/_authenticated/riwayat': typeof AuthenticatedRiwayatRoute
   '/_authenticated/tabungan': typeof AuthenticatedTabunganRoute
   '/_authenticated/transaksi': typeof AuthenticatedTransaksiRoute
+  '/_authenticated/utang-piutang': typeof AuthenticatedUtangPiutangRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/tabungan'
     | '/transaksi'
+    | '/utang-piutang'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/tabungan'
     | '/transaksi'
+    | '/utang-piutang'
   id:
     | '__root__'
     | '/'
@@ -176,6 +188,7 @@ export interface FileRouteTypes {
     | '/_authenticated/riwayat'
     | '/_authenticated/tabungan'
     | '/_authenticated/transaksi'
+    | '/_authenticated/utang-piutang'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTransaksiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/utang-piutang': {
+      id: '/_authenticated/utang-piutang'
+      path: '/utang-piutang'
+      fullPath: '/utang-piutang'
+      preLoaderRoute: typeof AuthenticatedUtangPiutangRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -291,6 +311,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRiwayatRoute: typeof AuthenticatedRiwayatRoute
   AuthenticatedTabunganRoute: typeof AuthenticatedTabunganRoute
   AuthenticatedTransaksiRoute: typeof AuthenticatedTransaksiRoute
+  AuthenticatedUtangPiutangRoute: typeof AuthenticatedUtangPiutangRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -303,6 +324,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRiwayatRoute: AuthenticatedRiwayatRoute,
   AuthenticatedTabunganRoute: AuthenticatedTabunganRoute,
   AuthenticatedTransaksiRoute: AuthenticatedTransaksiRoute,
+  AuthenticatedUtangPiutangRoute: AuthenticatedUtangPiutangRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

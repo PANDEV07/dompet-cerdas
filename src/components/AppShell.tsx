@@ -16,6 +16,7 @@ import {
   Sun,
   FileSpreadsheet,
   FileText,
+  BookUser,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,7 @@ type NavRoute =
   | "/riwayat"
   | "/kategori"
   | "/laporan"
+  | "/utang-piutang"
   | "/invoice"
   | "/tabungan"
   | "/kredit"
@@ -62,6 +64,7 @@ const navGroups: readonly NavGroup[] = [
     group: "Laporan & Bisnis",
     items: [
       { to: "/laporan", label: "Laporan Keuangan", shortLabel: "Laporan", icon: FileSpreadsheet },
+      { to: "/utang-piutang", label: "Utang & Piutang", shortLabel: "Utang", icon: BookUser },
       { to: "/invoice", label: "Buat Invoice", shortLabel: "Invoice", icon: FileText },
     ],
   },

@@ -76,7 +76,7 @@ describe("Accounting reports engine (AkuntansiKu-inspired)", () => {
     expect(cf.closingCash).toBe(6000000);
   });
 
-  it("calculates Balance Sheet (Net Worth = Cash Asset - Pending Credit Liability)", () => {
+  it("calculates Balance Sheet (Net Worth = Cash + Receivables - Credit - Payables)", () => {
     const bs = buildBalanceSheetReport(
       TXS,
       { amount: 1000000, effectiveDate: "2026-10-01" },
@@ -104,12 +104,17 @@ describe("Accounting reports engine (AkuntansiKu-inspired)", () => {
         },
       ],
       "2026-11-26",
+      { receivableAsset: 500000, payableLiability: 300000 },
     );
     expect(bs.cashAsset).toBe(6000000);
+    expect(bs.receivableAsset).toBe(500000);
+    expect(bs.totalAssets).toBe(6500000);
     expect(bs.pendingCreditLiability).toBe(1600000);
+    expect(bs.payableLiability).toBe(300000);
+    expect(bs.totalLiabilities).toBe(1900000);
     expect(bs.overdueCreditLiability).toBe(800000);
     expect(bs.pendingInstallmentCount).toBe(2);
-    expect(bs.netWorth).toBe(4400000);
+    expect(bs.netWorth).toBe(4600000);
   });
 
   it("builds General Ledger with chronological Debit/Credit running balance", () => {

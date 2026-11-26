@@ -278,6 +278,92 @@ export type Database = {
         };
         Relationships: [];
       };
+      debts: {
+        Row: {
+          counterparty_name: string;
+          counterparty_phone: string | null;
+          created_at: string;
+          description: string | null;
+          due_date: string | null;
+          id: string;
+          kind: string;
+          paid_amount: number;
+          status: string;
+          total_amount: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          counterparty_name: string;
+          counterparty_phone?: string | null;
+          created_at?: string;
+          description?: string | null;
+          due_date?: string | null;
+          id?: string;
+          kind: string;
+          paid_amount?: number;
+          status?: string;
+          total_amount: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          counterparty_name?: string;
+          counterparty_phone?: string | null;
+          created_at?: string;
+          description?: string | null;
+          due_date?: string | null;
+          id?: string;
+          kind?: string;
+          paid_amount?: number;
+          status?: string;
+          total_amount?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      debt_payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          debt_id: string;
+          id: string;
+          note: string | null;
+          payment_date: string;
+          transaction_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          debt_id: string;
+          id?: string;
+          note?: string | null;
+          payment_date?: string;
+          transaction_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          debt_id?: string;
+          id?: string;
+          note?: string | null;
+          payment_date?: string;
+          transaction_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "debt_payments_debt_id_fkey";
+            columns: ["debt_id"];
+            isOneToOne: false;
+            referencedRelation: "debts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       opening_balances: {
         Row: {
           user_id: string;
@@ -352,6 +438,16 @@ export type Database = {
           p_installment_id: string;
           p_payment_date?: string;
           p_payment_method?: string;
+        };
+        Returns: string;
+      };
+      record_debt_payment: {
+        Args: {
+          p_debt_id: string;
+          p_amount: number;
+          p_payment_date?: string;
+          p_note?: string | null;
+          p_sync_transaction?: boolean;
         };
         Returns: string;
       };

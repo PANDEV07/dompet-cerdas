@@ -11,7 +11,14 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AppShell, Card, Empty, btnCls, inputCls, secondaryBtnCls } from "@/components/AppShell";
-import { useCategories, useCreditInstallments, useOpeningBalance, useTransactions } from "@/lib/db";
+import {
+  useCategories,
+  useCreditInstallments,
+  useDebts,
+  useOpeningBalance,
+  useTransactions,
+} from "@/lib/db";
+import { summarizeDebts } from "@/lib/debts";
 import { formatRupiah, formatTanggal, todayISO } from "@/lib/finance";
 import {
   buildBalanceSheetReport,
@@ -61,6 +68,7 @@ export function Laporan() {
   const { data: transactions = [], isLoading } = useTransactions();
   const { data: categories = [] } = useCategories();
   const { data: creditInstallments = [] } = useCreditInstallments();
+  const { data: debts = [] } = useDebts();
   const { openingBalance } = useOpeningBalance();
 
   const initial = getPresetRange("bulan-ini");
@@ -97,6 +105,8 @@ export function Laporan() {
     [transactions, openingBalance, linkedCreditTxIds, range],
   );
 
+  const debtsSummary = useMemo(() => summarizeDebts(debts, to || todayISO()), [debts, to]);
+
   const balanceSheet = useMemo(
     () =>
       buildBalanceSheetReport(
@@ -110,8 +120,12 @@ export function Laporan() {
           transaction_id: i.transaction_id,
         })),
         to || todayISO(),
+        {
+          receivableAsset: debtsSummary.totalReceivableRemaining,
+          payableLiability: debtsSummary.totalPayableRemaining,
+        },
       ),
-    [transactions, openingBalance, creditInstallments, to],
+    [transactions, openingBalance, creditInstallments, to, debtsSummary],
   );
 
   const ledger = useMemo(
@@ -166,10 +180,18 @@ export function Laporan() {
         ["Aset - Kas & Saldo Tersedia", balanceSheet.cashAsset].map(escapeCsvCell).join(","),
       );
       lines.push(
+        ["Aset - Piutang Aktif", balanceSheet.receivableAsset].map(escapeCsvCell).join(","),
+      );
+      lines.push(["Total Aset", balanceSheet.totalAssets].map(escapeCsvCell).join(","));
+      lines.push(
         ["Kewajiban - Sisa Angsuran Kredit Pending", balanceSheet.pendingCreditLiability]
           .map(escapeCsvCell)
           .join(","),
       );
+      lines.push(
+        ["Kewajiban - Utang Aktif", balanceSheet.payableLiability].map(escapeCsvCell).join(","),
+      );
+      lines.push(["Total Kewajiban", balanceSheet.totalLiabilities].map(escapeCsvCell).join(","));
       lines.push(["Ekuitas - Kekayaan Bersih", balanceSheet.netWorth].map(escapeCsvCell).join(","));
     } else {
       lines.push("Tanggal,Keterangan,Debit (Masuk),Kredit (Keluar),Saldo Berjalan");
@@ -437,17 +459,19 @@ export function Laporan() {
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="p-4">
-              <p className="text-xs font-medium text-muted-foreground">Total Aset (Kas Aktual)</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Total Aset (Kas + Piutang)
+              </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-income">
-                {formatRupiah(balanceSheet.cashAsset)}
+                {formatRupiah(balanceSheet.totalAssets)}
               </p>
             </Card>
             <Card className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
-                Total Kewajiban ({balanceSheet.pendingInstallmentCount} cicilan)
+                Total Kewajiban (Kredit + Utang)
               </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-expense">
-                {formatRupiah(balanceSheet.pendingCreditLiability)}
+                {formatRupiah(balanceSheet.totalLiabilities)}
               </p>
             </Card>
             <Card className="p-4">
@@ -478,11 +502,21 @@ export function Laporan() {
                 label="ASET — Kas & Saldo Tersedia"
                 value={balanceSheet.cashAsset}
                 tone="income"
-                bold
               />
+              <ReportRow
+                label={`ASET — Piutang Aktif (${debtsSummary.activeReceivableCount} catatan)`}
+                value={balanceSheet.receivableAsset}
+                tone="income"
+              />
+              <ReportRow label="Total Aset" value={balanceSheet.totalAssets} tone="income" bold />
               <ReportRow
                 label={`KEWAJIBAN — Sisa Angsuran Kredit Pending (${balanceSheet.pendingInstallmentCount} angsuran)`}
                 value={balanceSheet.pendingCreditLiability}
+                tone="expense"
+              />
+              <ReportRow
+                label={`KEWAJIBAN — Utang Aktif (${debtsSummary.activePayableCount} catatan)`}
+                value={balanceSheet.payableLiability}
                 tone="expense"
               />
               {balanceSheet.overdueCreditLiability > 0 && (
@@ -492,6 +526,12 @@ export function Laporan() {
                   tone="expense"
                 />
               )}
+              <ReportRow
+                label="Total Kewajiban"
+                value={balanceSheet.totalLiabilities}
+                tone="expense"
+                bold
+              />
               <ReportRow
                 label="EKUITAS — Kekayaan Bersih (Net Worth)"
                 value={balanceSheet.netWorth}

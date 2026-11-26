@@ -344,6 +344,12 @@ function Dasbor() {
               Laporan lengkap →
             </Link>
             <Link
+              to="/utang-piutang"
+              className="text-xs font-semibold text-muted-foreground hover:text-primary"
+            >
+              Utang & Piutang →
+            </Link>
+            <Link
               to="/invoice"
               className="text-xs font-semibold text-muted-foreground hover:text-primary"
             >

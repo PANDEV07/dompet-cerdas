@@ -93,6 +93,7 @@ import {
   type CreditSimulationInput,
   type CreditType,
 } from "./credit";
+import type { DebtKind, DebtRecord, DebtStatus } from "./debts";
 
 // Values stored in the `type` columns. Change here if the database uses different ones.
 export const DB_TYPE: Record<TxType, string> = {
@@ -1262,6 +1263,137 @@ export function useChangePassword() {
       }
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
+    },
+  });
+}
+
+export function useDebts() {
+  return useQuery({
+    queryKey: ["debts"],
+    queryFn: async (): Promise<DebtRecord[]> => {
+      const userId = await uid();
+      const { data, error } = await supabase
+        .from("debts")
+        .select(
+          `
+          id,kind,counterparty_name,counterparty_phone,description,
+          total_amount,paid_amount,due_date,status,created_at,
+          debt_payments (id,debt_id,amount,payment_date,note,transaction_id,created_at)
+        `,
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      return (data ?? []).map((row) => {
+        const total = Number(row.total_amount);
+        const paid = Number(row.paid_amount);
+        return {
+          id: row.id,
+          kind: (row.kind === "PIUTANG" ? "PIUTANG" : "UTANG") as DebtKind,
+          counterpartyName: row.counterparty_name,
+          counterpartyPhone: row.counterparty_phone ?? "",
+          description: row.description ?? "",
+          totalAmount: total,
+          paidAmount: paid,
+          remainingAmount: Math.max(0, total - paid),
+          dueDate: row.due_date ?? null,
+          status: row.status as DebtStatus,
+          createdAt: row.created_at,
+          payments: [...(row.debt_payments ?? [])]
+            .sort((a, b) => b.payment_date.localeCompare(a.payment_date))
+            .map((p) => ({
+              id: p.id,
+              debtId: p.debt_id,
+              amount: Number(p.amount),
+              paymentDate: p.payment_date,
+              note: p.note ?? "",
+              transactionId: p.transaction_id ?? null,
+              createdAt: p.created_at,
+            })),
+        };
+      });
+    },
+  });
+}
+
+export function useAddDebt() {
+  const done = useInvalidate("debts");
+  return useMutation({
+    mutationFn: async (input: {
+      kind: DebtKind;
+      counterpartyName: string;
+      counterpartyPhone?: string;
+      description?: string;
+      totalAmount: number;
+      dueDate?: string;
+    }) => {
+      const cleanName = input.counterpartyName.trim();
+      if (!cleanName) throw new Error("Nama pihak wajib diisi.");
+      if (!Number.isFinite(input.totalAmount) || input.totalAmount <= 0) {
+        throw new Error("Nominal utang/piutang harus lebih dari 0.");
+      }
+      if (input.dueDate && !isValidDateISO(input.dueDate)) {
+        throw new Error("Tanggal jatuh tempo tidak valid.");
+      }
+      const userId = await uid();
+      const { error } = await supabase.from("debts").insert({
+        user_id: userId,
+        kind: input.kind,
+        counterparty_name: cleanName,
+        counterparty_phone: input.counterpartyPhone?.trim() || null,
+        description: input.description?.trim() || null,
+        total_amount: input.totalAmount,
+        due_date: input.dueDate || null,
+      });
+      if (error) throw formatReceiptError(error, "Gagal mencatat utang/piutang.");
+    },
+    onSuccess: done,
+  });
+}
+
+export function useDeleteDebt() {
+  const done = useInvalidate("debts");
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const userId = await uid();
+      const { error } = await supabase.from("debts").delete().eq("id", id).eq("user_id", userId);
+      if (error) throw formatReceiptError(error, "Gagal menghapus catatan utang/piutang.");
+    },
+    onSuccess: done,
+  });
+}
+
+export function useRecordDebtPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      debtId: string;
+      amount: number;
+      paymentDate: string;
+      note?: string;
+      syncTransaction: boolean;
+    }) => {
+      if (!Number.isFinite(input.amount) || input.amount <= 0) {
+        throw new Error("Nominal pembayaran harus lebih dari 0.");
+      }
+      if (!isValidDateISO(input.paymentDate)) {
+        throw new Error("Tanggal pembayaran tidak valid.");
+      }
+      await uid();
+      const { error } = await supabase.rpc("record_debt_payment", {
+        p_debt_id: input.debtId,
+        p_amount: input.amount,
+        p_payment_date: input.paymentDate,
+        p_note: input.note?.trim() || null,
+        p_sync_transaction: input.syncTransaction,
+      });
+      if (error) throw formatReceiptError(error, "Gagal mencatat pembayaran utang/piutang.");
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["debts"] });
+      qc.invalidateQueries({ queryKey: ["transactions"] });
     },
   });
 }

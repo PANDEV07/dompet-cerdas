@@ -35,9 +35,13 @@ export type CashFlowReport = {
 export type BalanceSheetReport = {
   cashAsset: number;
   cashAssetKnown: boolean;
+  receivableAsset: number;
+  totalAssets: number;
   pendingCreditLiability: number;
   overdueCreditLiability: number;
   pendingInstallmentCount: number;
+  payableLiability: number;
+  totalLiabilities: number;
   netWorth: number;
 };
 
@@ -212,16 +216,19 @@ export function buildCashFlowReport(
 
 /**
  * Neraca / Laporan Posisi Keuangan (Balance Sheet) ala AkuntansiKu:
- * Aset (Kas Aktual) - Kewajiban (Angsuran Kredit Pending) = Ekuitas / Kekayaan Bersih.
+ * Aset (Kas Aktual + Piutang Aktif) - Kewajiban (Angsuran Kredit Pending + Utang Aktif) = Kekayaan Bersih.
  */
 export function buildBalanceSheetReport(
   transactions: Transaction[],
   openingBalance: { amount: number; effectiveDate: string } | null | undefined,
   installments: ReportInstallment[],
   asOfDate: string,
+  debtTotals: { receivableAsset?: number; payableLiability?: number } = {},
 ): BalanceSheetReport {
   const cashAssetKnown = openingBalance !== null && openingBalance !== undefined;
   const cashAsset = computeCashAsOf(transactions, openingBalance, asOfDate);
+  const receivableAsset = debtTotals.receivableAsset ?? 0;
+  const totalAssets = cashAsset + receivableAsset;
 
   let pendingCreditLiability = 0;
   let overdueCreditLiability = 0;
@@ -236,13 +243,20 @@ export function buildBalanceSheetReport(
     }
   }
 
+  const payableLiability = debtTotals.payableLiability ?? 0;
+  const totalLiabilities = pendingCreditLiability + payableLiability;
+
   return {
     cashAsset,
     cashAssetKnown,
+    receivableAsset,
+    totalAssets,
     pendingCreditLiability,
     overdueCreditLiability,
     pendingInstallmentCount,
-    netWorth: cashAsset - pendingCreditLiability,
+    payableLiability,
+    totalLiabilities,
+    netWorth: totalAssets - totalLiabilities,
   };
 }
 
