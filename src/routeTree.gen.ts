@@ -14,8 +14,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as DaftarRouteImport } from './routes/daftar'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as AuthenticatedDasborRouteImport } from './routes/_authenticated/dasbor'
+import { Route as AuthenticatedInvoiceRouteImport } from './routes/_authenticated/invoice'
 import { Route as AuthenticatedKategoriRouteImport } from './routes/_authenticated/kategori'
 import { Route as AuthenticatedKreditRouteImport } from './routes/_authenticated/kredit'
+import { Route as AuthenticatedLaporanRouteImport } from './routes/_authenticated/laporan'
 import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
 import { Route as AuthenticatedRiwayatRouteImport } from './routes/_authenticated/riwayat'
 import { Route as AuthenticatedTabunganRouteImport } from './routes/_authenticated/tabungan'
@@ -45,6 +47,11 @@ const AuthenticatedDasborRoute = AuthenticatedDasborRouteImport.update({
   path: '/dasbor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInvoiceRoute = AuthenticatedInvoiceRouteImport.update({
+  id: '/invoice',
+  path: '/invoice',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedKategoriRoute = AuthenticatedKategoriRouteImport.update({
   id: '/kategori',
   path: '/kategori',
@@ -53,6 +60,11 @@ const AuthenticatedKategoriRoute = AuthenticatedKategoriRouteImport.update({
 const AuthenticatedKreditRoute = AuthenticatedKreditRouteImport.update({
   id: '/kredit',
   path: '/kredit',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLaporanRoute = AuthenticatedLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPengaturanRoute = AuthenticatedPengaturanRouteImport.update({
@@ -81,8 +93,10 @@ export interface FileRoutesByFullPath {
   '/daftar': typeof DaftarRoute
   '/masuk': typeof MasukRoute
   '/dasbor': typeof AuthenticatedDasborRoute
+  '/invoice': typeof AuthenticatedInvoiceRoute
   '/kategori': typeof AuthenticatedKategoriRoute
   '/kredit': typeof AuthenticatedKreditRoute
+  '/laporan': typeof AuthenticatedLaporanRoute
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
@@ -93,8 +107,10 @@ export interface FileRoutesByTo {
   '/daftar': typeof DaftarRoute
   '/masuk': typeof MasukRoute
   '/dasbor': typeof AuthenticatedDasborRoute
+  '/invoice': typeof AuthenticatedInvoiceRoute
   '/kategori': typeof AuthenticatedKategoriRoute
   '/kredit': typeof AuthenticatedKreditRoute
+  '/laporan': typeof AuthenticatedLaporanRoute
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
@@ -107,8 +123,10 @@ export interface FileRoutesById {
   '/daftar': typeof DaftarRoute
   '/masuk': typeof MasukRoute
   '/_authenticated/dasbor': typeof AuthenticatedDasborRoute
+  '/_authenticated/invoice': typeof AuthenticatedInvoiceRoute
   '/_authenticated/kategori': typeof AuthenticatedKategoriRoute
   '/_authenticated/kredit': typeof AuthenticatedKreditRoute
+  '/_authenticated/laporan': typeof AuthenticatedLaporanRoute
   '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
   '/_authenticated/riwayat': typeof AuthenticatedRiwayatRoute
   '/_authenticated/tabungan': typeof AuthenticatedTabunganRoute
@@ -121,8 +139,10 @@ export interface FileRouteTypes {
     | '/daftar'
     | '/masuk'
     | '/dasbor'
+    | '/invoice'
     | '/kategori'
     | '/kredit'
+    | '/laporan'
     | '/pengaturan'
     | '/riwayat'
     | '/tabungan'
@@ -133,8 +153,10 @@ export interface FileRouteTypes {
     | '/daftar'
     | '/masuk'
     | '/dasbor'
+    | '/invoice'
     | '/kategori'
     | '/kredit'
+    | '/laporan'
     | '/pengaturan'
     | '/riwayat'
     | '/tabungan'
@@ -146,8 +168,10 @@ export interface FileRouteTypes {
     | '/daftar'
     | '/masuk'
     | '/_authenticated/dasbor'
+    | '/_authenticated/invoice'
     | '/_authenticated/kategori'
     | '/_authenticated/kredit'
+    | '/_authenticated/laporan'
     | '/_authenticated/pengaturan'
     | '/_authenticated/riwayat'
     | '/_authenticated/tabungan'
@@ -198,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDasborRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/invoice': {
+      id: '/_authenticated/invoice'
+      path: '/invoice'
+      fullPath: '/invoice'
+      preLoaderRoute: typeof AuthenticatedInvoiceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/kategori': {
       id: '/_authenticated/kategori'
       path: '/kategori'
@@ -210,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/kredit'
       fullPath: '/kredit'
       preLoaderRoute: typeof AuthenticatedKreditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/laporan': {
+      id: '/_authenticated/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof AuthenticatedLaporanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pengaturan': {
@@ -245,8 +283,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDasborRoute: typeof AuthenticatedDasborRoute
+  AuthenticatedInvoiceRoute: typeof AuthenticatedInvoiceRoute
   AuthenticatedKategoriRoute: typeof AuthenticatedKategoriRoute
   AuthenticatedKreditRoute: typeof AuthenticatedKreditRoute
+  AuthenticatedLaporanRoute: typeof AuthenticatedLaporanRoute
   AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
   AuthenticatedRiwayatRoute: typeof AuthenticatedRiwayatRoute
   AuthenticatedTabunganRoute: typeof AuthenticatedTabunganRoute
@@ -255,8 +295,10 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDasborRoute: AuthenticatedDasborRoute,
+  AuthenticatedInvoiceRoute: AuthenticatedInvoiceRoute,
   AuthenticatedKategoriRoute: AuthenticatedKategoriRoute,
   AuthenticatedKreditRoute: AuthenticatedKreditRoute,
+  AuthenticatedLaporanRoute: AuthenticatedLaporanRoute,
   AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
   AuthenticatedRiwayatRoute: AuthenticatedRiwayatRoute,
   AuthenticatedTabunganRoute: AuthenticatedTabunganRoute,

@@ -14,6 +14,8 @@ import {
   Settings,
   Moon,
   Sun,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,7 +23,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyTheme, getSavedTheme, type ThemeMode } from "@/lib/theme";
 
 type NavRoute =
-  "/dasbor" | "/transaksi" | "/riwayat" | "/kategori" | "/tabungan" | "/kredit" | "/pengaturan";
+  | "/dasbor"
+  | "/transaksi"
+  | "/riwayat"
+  | "/kategori"
+  | "/laporan"
+  | "/invoice"
+  | "/tabungan"
+  | "/kredit"
+  | "/pengaturan";
 
 type NavItem = {
   to: NavRoute;
@@ -49,6 +59,13 @@ const navGroups: readonly NavGroup[] = [
     ],
   },
   {
+    group: "Laporan & Bisnis",
+    items: [
+      { to: "/laporan", label: "Laporan Keuangan", shortLabel: "Laporan", icon: FileSpreadsheet },
+      { to: "/invoice", label: "Buat Invoice", shortLabel: "Invoice", icon: FileText },
+    ],
+  },
+  {
     group: "Perencanaan",
     items: [
       { to: "/tabungan", label: "Target Tabungan", shortLabel: "Tabungan", icon: PiggyBank },
@@ -61,9 +78,14 @@ const navGroups: readonly NavGroup[] = [
   },
 ];
 
-const mobileNav: NavItem[] = navGroups
-  .filter((g) => g.group !== "Akun")
-  .flatMap((g) => [...g.items]);
+const mobileNav: NavItem[] = [
+  { to: "/dasbor", label: "Dasbor", shortLabel: "Dasbor", icon: LayoutDashboard },
+  { to: "/transaksi", label: "Catat Transaksi", shortLabel: "Catat", icon: PlusCircle },
+  { to: "/riwayat", label: "Riwayat Mutasi", shortLabel: "Riwayat", icon: History },
+  { to: "/laporan", label: "Laporan Keuangan", shortLabel: "Laporan", icon: FileSpreadsheet },
+  { to: "/tabungan", label: "Target Tabungan", shortLabel: "Tabungan", icon: PiggyBank },
+  { to: "/kredit", label: "Simulasi Kredit", shortLabel: "Kredit", icon: Calculator },
+];
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (

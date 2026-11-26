@@ -338,7 +338,18 @@ function Dasbor() {
       {/* Period Report Toolbar + 3 KPI Cards */}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">Laporan Arus Kas</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-lg font-bold text-foreground">Laporan Arus Kas</h2>
+            <Link to="/laporan" className="text-xs font-semibold text-primary hover:underline">
+              Laporan lengkap →
+            </Link>
+            <Link
+              to="/invoice"
+              className="text-xs font-semibold text-muted-foreground hover:text-primary"
+            >
+              Buat Invoice →
+            </Link>
+          </div>
           <p className="text-xs text-muted-foreground">
             Ringkasan pemasukan dan pengeluaran berdasarkan periode aktif.
           </p>

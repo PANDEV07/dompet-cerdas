@@ -304,8 +304,9 @@ export function Riwayat() {
                       className="flex items-center gap-3 px-4 py-4 transition hover:bg-muted/30 sm:px-5"
                     >
                       <span
-                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
-                          }`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                          isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
+                        }`}
                       >
                         {isIncome ? (
                           <ArrowDownLeft className="h-5 w-5" />
@@ -337,8 +338,9 @@ export function Riwayat() {
                       </div>
 
                       <span
-                        className={`whitespace-nowrap font-display text-sm font-bold tabular-nums sm:text-base ${isIncome ? "text-income" : "text-expense"
-                          }`}
+                        className={`whitespace-nowrap font-display text-sm font-bold tabular-nums sm:text-base ${
+                          isIncome ? "text-income" : "text-expense"
+                        }`}
                       >
                         {isIncome ? "+" : "−"}
                         {formatRupiah(t.amount)}
@@ -359,10 +361,11 @@ export function Riwayat() {
                             }}
                             aria-label={hasReceipt ? "Lihat nota" : "Upload nota"}
                             title={hasReceipt ? "Lihat / kelola nota" : "Upload nota pengeluaran"}
-                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${hasReceipt
+                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                              hasReceipt
                                 ? "border-primary/30 bg-primary-soft text-primary hover:bg-primary/15"
                                 : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-                              }`}
+                            }`}
                           >
                             {hasReceipt ? (
                               <>
@@ -819,12 +822,13 @@ function EditTransactionDialog({
                 type="button"
                 key={t}
                 onClick={() => handleTypeChange(t)}
-                className={`rounded-lg py-2 text-sm font-semibold capitalize transition ${type === t
+                className={`rounded-lg py-2 text-sm font-semibold capitalize transition ${
+                  type === t
                     ? t === "pemasukan"
                       ? "bg-income text-white shadow-xs"
                       : "bg-expense text-white shadow-xs"
                     : "text-muted-foreground"
-                  }`}
+                }`}
               >
                 {t}
               </button>
