@@ -1,7 +1,7 @@
 # MYFINANCE — DOKUMEN DESAIN FINAL ALTERNATIF C+ & PETA URUTAN MIGRASI TERPADU (REVISI 2 — KEPUTUSAN DISETUJUI)
 
 - **Dokumen:** `docs/DESIGN_ATOMIC_BALANCE_C_PLUS_AND_MIGRATION_MAP.md`
-- **Status:** **STAGE 0A, 1B, 2B, 3B, & TAHAP B FASE 1 (4A) EXECUTED & POST-VERIFICATION PASS; SIAP DEPLOY 4B -> TAHAP B FASE 2 (4C)**
+- **Status:** **SELURUH TAHAP (0A, 1B, 2B, 3B, & TAHAP B FASE 1 + DEPLOY 4B + FASE 2) EXECUTED & POST-VERIFICATION PASS DI PRODUCTION**
 - **Target Database:** Supabase Production **MyFinance** (`nxjwqqyuzktrhliaibbn`, region `eu-central-1`, PostgreSQL `17.11`)
 - **Peringatan Lingkungan Produksi:** **TIDAK TERSEDIA STAGING PROJECT.** Seluruh perubahan database akan dieksekusi langsung pada database produksi aktif (`5` pengguna, `50` transaksi, `38` cicilan `PAID`, `1` baris `opening_balances`). Seluruh operasi berisiko tinggi ditandai eksplisit **`[RISIKO PRODUKSI]`**.
 - **Ruang Lingkup Dokumen Ini:** Revisi final spesifikasi arsitektur **Alternatif C+** dan peta orkestrasi migrasi (**Tahap 0A → Tahap 1B → Tahap 2B → Tahap 3B → Tahap B**). Dokumen ini **tidak** mengubah kode aplikasi, SQL draft eksisting, database, privilege, konfigurasi, maupun Git.
@@ -215,7 +215,7 @@ Seluruh item berikut wajib terverifikasi sebelum mulai menyusun draft SQL Tahap 
 | **Tahap 2B** | Receipt Upload (`public.transactions` 4 kolom `receipt_*` + private bucket `transaction-receipts`) | **SELESAI (`EXECUTED` & `POST-VERIFICATION PASS`)** | `docs/migrations/20261122_transaction_receipts_draft.sql` (Revisi 3, 2026-11-24). Detail di Bagian 8.4. |
 | **Tahap 3B** | Credit Simulations CRUD & Proteksi Cicilan `PAID` | **SELESAI (`EXECUTED` & `POST-VERIFICATION PASS`)** | `docs/migrations/20261122_credit_simulations_crud_draft.sql` (Revisi 4, 2026-11-26). Detail di Bagian 8.5. |
 | **Tahap B — Fase 1 (4A)** | Helper + 6 RPC `SECURITY DEFINER` (termasuk `pay_credit_installment` + Bagian 5B `REVOKE UPDATE credit_installments`) + 6 Trigger Lapisan 2 + `REVOKE service_role` + Index `CONCURRENTLY` | **SELESAI (`EXECUTED` & `POST-VERIFICATION PASS`)** | `docs/migrations/20261126_atomic_balance_c_plus_phase1_draft.sql` (2026-11-26). Detail di Bagian 8.6. |
-| **Tahap B — Deploy 4B & Fase 2 (4C)** | Deploy frontend (6 hook `src/lib/db.ts` via RPC + Kledo UI) lalu `REVOKE INSERT/UPDATE/DELETE` `authenticated` pada `transactions` & `opening_balances` | **MENUNGGU DEPLOY 4B & PERSETUJUAN 4C** | `docs/migrations/20261126_atomic_balance_c_plus_phase2_draft.sql` lulus PG 17; `tsc`, `vitest` (72/72), & `vite build` PASS. |
+| **Tahap B — Deploy 4B & Fase 2 (4C)** | Deploy frontend (commit `8310bcb` ke `main` / Lovable) lalu `REVOKE INSERT/UPDATE/DELETE` `authenticated` pada `transactions` & `opening_balances` | **SELESAI (`EXECUTED` & `POST-VERIFICATION PASS`)** | `docs/migrations/20261126_atomic_balance_c_plus_phase2_draft.sql` (2026-11-26). Detail di Bagian 8.7. |
 
 ### 8.2 Catatan Eksekusi & Verifikasi Stage 0A (2026-11-24)
 
@@ -266,3 +266,9 @@ Seluruh item berikut wajib terverifikasi sebelum mulai menyusun draft SQL Tahap 
   - Bagian 5B aktif atomik: `UPDATE` pada `public.credit_installments` bernilai `false` untuk `anon`, `authenticated`, dan `service_role`.
   - `service_role` pada `transactions` & `opening_balances` kini hanya memiliki `SELECT` (`ins/upd/del/trn = false`); `authenticated` sementara mempertahankan `SELECT/INSERT/UPDATE/DELETE` menunggu Deploy 4B & Fase 2 (4C).
   - Index `transactions_user_date_idx` terpasang dengan `indisvalid = true`, `indisready = true`. Seluruh data utuh (`52` transaksi, `1` opening balance, `96` angsuran).
+
+### 8.7 Catatan Eksekusi & Verifikasi Deploy 4B & Tahap B Fase 2 / 4C (2026-11-26)
+- **Deploy 4B:** Commit `8310bcb` (`main -> origin/main`) berisi UI dompet digital Kledo, Stage 1B–3B, dan migrasi 6 hook `src/lib/db.ts` ke 5 RPC atomik.
+- **Arsip SQL 4C:** `docs/migrations/20261126_atomic_balance_c_plus_phase2_draft.sql` (`BEGIN;`–`COMMIT;` L42–L51).
+- **Status Akhir:** **`EXECUTED` & `POST-VERIFICATION PASS`** (dieksekusi atomik via `supabase_mcp:execute_sql`).
+- **Bukti Verifikasi:** `transactions` & `opening_balances` kini memiliki `SELECT = true` dan `INSERT/UPDATE/DELETE/TRUNCATE = false` untuk `authenticated` maupun `service_role` (`anon` seluruhnya `false`); `credit_installments` mempertahankan `UPDATE = false` untuk seluruh role.

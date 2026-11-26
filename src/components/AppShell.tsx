@@ -11,12 +11,23 @@ import {
   ShieldCheck,
   Sparkles,
   Plus,
+  Settings,
+  Moon,
+  Sun,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { applyTheme, getSavedTheme, type ThemeMode } from "@/lib/theme";
 
-type NavRoute = "/dasbor" | "/transaksi" | "/riwayat" | "/kategori" | "/tabungan" | "/kredit";
+type NavRoute =
+  | "/dasbor"
+  | "/transaksi"
+  | "/riwayat"
+  | "/kategori"
+  | "/tabungan"
+  | "/kredit"
+  | "/pengaturan";
 
 type NavItem = {
   to: NavRoute;
@@ -52,9 +63,17 @@ const navGroups: readonly NavGroup[] = [
       { to: "/kredit", label: "Simulasi Kredit", shortLabel: "Kredit", icon: Calculator },
     ],
   },
+  {
+    group: "Akun",
+    items: [
+      { to: "/pengaturan", label: "Pengaturan", shortLabel: "Akun", icon: Settings },
+    ],
+  },
 ];
 
-const mobileNav: NavItem[] = navGroups.flatMap((g) => [...g.items]);
+const mobileNav: NavItem[] = navGroups
+  .filter((g) => g.group !== "Akun")
+  .flatMap((g) => [...g.items]);
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -98,6 +117,15 @@ export function AppShell({
 }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [theme, setTheme] = useState<ThemeMode>("light");
+  useEffect(() => {
+    setTheme(getSavedTheme());
+  }, []);
+  const handleToggleTheme = () => {
+    const next: ThemeMode = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+  };
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
@@ -196,6 +224,23 @@ export function AppShell({
 
             <div className="flex items-center gap-2">
               {action}
+              <button
+                type="button"
+                onClick={handleToggleTheme}
+                aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+                title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              <Link
+                to="/pengaturan"
+                aria-label="Pengaturan"
+                title="Pengaturan"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground md:hidden"
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
               <Link
                 to="/transaksi"
                 className="hidden items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary-deep md:inline-flex"

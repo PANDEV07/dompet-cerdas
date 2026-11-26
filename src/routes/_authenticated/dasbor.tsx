@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
+  BarChart3,
   Calculator,
   ChartLine,
   ChevronRight,
@@ -16,6 +18,18 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { AppShell, Card, Empty, btnCls, inputCls, secondaryBtnCls } from "@/components/AppShell";
 import {
   formatRupiah,
@@ -166,31 +180,48 @@ function Dasbor() {
         .slice(0, 6)
     : [];
 
-  const svgData = (() => {
-    if (!projectionResult) return { line: "", area: "", dots: [] as { x: number; y: number }[] };
-    const values = projectionMonths.map(([, v]) => (v ?? 0) as number);
-    if (values.length === 0) return { line: "", area: "", dots: [] as { x: number; y: number }[] };
-    const max = Math.max(...values);
-    const min = Math.min(...values);
-    const height = 112;
-    const padY = 12;
-    const width = 320;
-    const stepX = values.length > 1 ? width / (values.length - 1) : 0;
-    const dots = values.map((val, idx) => {
-      const x = values.length > 1 ? idx * stepX : width / 2;
-      const y =
-        max === min
-          ? height / 2
-          : padY + ((max - val) / (max - min)) * (height - padY * 2);
-      return { x, y };
-    });
-    const line = dots.map((d) => `${d.x},${d.y}`).join(" ");
-    const area =
-      dots.length > 1
-        ? `0,${height} ${line} ${width},${height}`
-        : "";
-    return { line, area, dots };
-  })();
+  const projectionChartData = projectionMonths.map(([month, bal]) => ({
+    month,
+    label: formatShortMonth(month),
+    saldo: Number(bal ?? 0),
+  }));
+
+  // 6-Month Cashflow Bar Chart Data (Income vs Expense)
+  const cashflow6Months = useMemo(() => {
+    const today = new Date();
+    const months: { key: string; label: string; pemasukan: number; pengeluaran: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      months.push({
+        key,
+        label: formatShortMonth(key),
+        pemasukan: 0,
+        pengeluaran: 0,
+      });
+    }
+    const byKey = new Map(months.map((m) => [m.key, m]));
+    for (const t of transactions) {
+      const bucket = byKey.get(t.date.slice(0, 7));
+      if (!bucket) continue;
+      if (t.type === "pemasukan") bucket.pemasukan += t.amount;
+      else bucket.pengeluaran += t.amount;
+    }
+    return months;
+  }, [transactions]);
+
+  // Credit due-date reminders: PENDING installments due within 7 days or already overdue
+  const urgentInstallments = useMemo(() => {
+    const todayStr = todayISO();
+    const in7Days = new Date();
+    in7Days.setDate(in7Days.getDate() + 7);
+    const limitStr = `${in7Days.getFullYear()}-${String(in7Days.getMonth() + 1).padStart(2, "0")}-${String(in7Days.getDate()).padStart(2, "0")}`;
+    return creditInstallments
+      .filter((i) => i.status === "PENDING" && i.due_date <= limitStr)
+      .sort((a, b) => a.due_date.localeCompare(b.due_date))
+      .map((i) => ({ ...i, isOverdue: i.due_date < todayStr }));
+  }, [creditInstallments]);
+  const urgentTotal = urgentInstallments.reduce((s, i) => s + (i.installment_amount ?? 0), 0);
 
   const byCat = Object.entries(
     filtered
@@ -275,6 +306,34 @@ function Dasbor() {
         ))}
       </section>
 
+      {/* Credit Due-Date Reminder Banner (overdue or due within 7 days) */}
+      {urgentInstallments.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-warning-soft px-4 py-3.5 text-sm shadow-soft">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-warning">
+              <AlertTriangle className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-bold text-foreground">
+                Pengingat Jatuh Tempo Cicilan ({urgentInstallments.length} angsuran)
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Total{" "}
+                <strong className="text-foreground tabular-nums">{formatRupiah(urgentTotal)}</strong>{" "}
+                · Jatuh tempo terdekat{" "}
+                <strong className="text-foreground">
+                  {formatTanggal(urgentInstallments[0]!.due_date)}
+                </strong>
+                {urgentInstallments[0]!.isOverdue ? " (sudah lewat jatuh tempo)" : " (dalam 7 hari)"}
+              </p>
+            </div>
+          </div>
+          <Link to="/kredit" className={btnCls}>
+            Bayar di Kredit
+          </Link>
+        </div>
+      )}
+
       {/* Period Report Toolbar + 3 KPI Cards */}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -324,6 +383,61 @@ function Dasbor() {
           valueTone={p.balance >= 0 ? "text-foreground" : "text-expense"}
         />
       </div>
+
+      {/* Interactive 6-Month Cashflow Bar Chart (Recharts) */}
+      <Card className="mt-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-soft text-primary">
+              <BarChart3 className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-base font-bold text-foreground">Tren Arus Kas 6 Bulan</h3>
+              <p className="text-xs text-muted-foreground">
+                Perbandingan pemasukan dan pengeluaran bulanan secara interaktif
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="h-60 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={cashflow6Months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tickFormatter={formatCompactRupiah}
+                tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+                axisLine={false}
+                tickLine={false}
+                width={64}
+              />
+              <Tooltip
+                formatter={(value: number, name: string) => [
+                  formatRupiah(Number(value)),
+                  name === "pemasukan" ? "Pemasukan" : "Pengeluaran",
+                ]}
+                contentStyle={{
+                  backgroundColor: "var(--color-card)",
+                  borderColor: "var(--color-border)",
+                  borderRadius: "12px",
+                  fontSize: "12px",
+                }}
+              />
+              <Legend
+                formatter={(value) => (value === "pemasukan" ? "Pemasukan" : "Pengeluaran")}
+                wrapperStyle={{ fontSize: "12px" }}
+              />
+              <Bar dataKey="pemasukan" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="pengeluaran" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={32} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
 
       {/* Financial GPS — Kledo Modular Widget Grid */}
       <Card className="mt-6">
@@ -525,49 +639,54 @@ function Dasbor() {
             {projectionResult?.balanceKnown ? (
               projectionMonths.length > 0 ? (
                 <div>
-                  <div className="rounded-xl border border-border/60 bg-card p-3">
-                    <svg viewBox="0 0 320 120" className="h-32 w-full overflow-visible">
-                      <defs>
-                        <linearGradient id="kledoProjGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#1d5bff" stopOpacity="0.22" />
-                          <stop offset="100%" stopColor="#1d5bff" stopOpacity="0.01" />
-                        </linearGradient>
-                      </defs>
-                      {[28, 60, 92].map((y) => (
-                        <line
-                          key={y}
-                          x1="0"
-                          y1={y}
-                          x2="320"
-                          y2={y}
-                          stroke="#e2e8f0"
+                  <div className="h-44 rounded-xl border border-border/60 bg-card p-3">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart
+                        data={projectionChartData}
+                        margin={{ top: 6, right: 6, left: 0, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient id="kledoProjGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#1d5bff" stopOpacity={0.28} />
+                            <stop offset="100%" stopColor="#1d5bff" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid
                           strokeDasharray="3 3"
-                          strokeWidth="1"
+                          vertical={false}
+                          stroke="var(--color-border)"
                         />
-                      ))}
-                      {svgData.area && (
-                        <polygon fill="url(#kledoProjGrad)" points={svgData.area} />
-                      )}
-                      <polyline
-                        fill="none"
-                        stroke="#1d5bff"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        points={svgData.line}
-                      />
-                      {svgData.dots.map((d, i) => (
-                        <circle
-                          key={i}
-                          cx={d.x}
-                          cy={d.y}
-                          r="3.5"
-                          fill="#ffffff"
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          tickFormatter={formatCompactRupiah}
+                          tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
+                          axisLine={false}
+                          tickLine={false}
+                          width={58}
+                        />
+                        <Tooltip
+                          formatter={(value: number) => [formatRupiah(Number(value)), "Proyeksi Saldo"]}
+                          contentStyle={{
+                            backgroundColor: "var(--color-card)",
+                            borderColor: "var(--color-border)",
+                            borderRadius: "12px",
+                            fontSize: "12px",
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="saldo"
                           stroke="#1d5bff"
-                          strokeWidth="2"
+                          strokeWidth={2.5}
+                          fill="url(#kledoProjGrad)"
                         />
-                      ))}
-                    </svg>
+                      </AreaChart>
+                    </ResponsiveContainer>
                   </div>
                   <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {projectionMonths.map(([month, bal]) => (
@@ -781,6 +900,22 @@ function Dasbor() {
       )}
     </AppShell>
   );
+}
+
+function formatShortMonth(ym: string): string {
+  const [y, m] = ym.split("-");
+  const names = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const idx = Number(m) - 1;
+  return `${names[idx] ?? m} ${(y ?? "").slice(-2)}`;
+}
+
+function formatCompactRupiah(val: number): string {
+  const abs = Math.abs(val);
+  const sign = val < 0 ? "-" : "";
+  if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1)}M`;
+  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)}jt`;
+  if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}rb`;
+  return `${sign}${abs}`;
 }
 
 function Stat({

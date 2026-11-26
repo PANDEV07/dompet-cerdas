@@ -3,17 +3,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Download,
   ExternalLink,
   FileText,
   History,
   Paperclip,
   Pencil,
   RefreshCw,
+  RotateCcw,
   Search,
   Trash2,
   Upload,
 } from "lucide-react";
 import { AppShell, Card, Empty, btnCls, inputCls, secondaryBtnCls } from "@/components/AppShell";
+import { buildTransactionsCsv, downloadCsv } from "@/lib/csv";
 import {
   Dialog,
   DialogClose,
@@ -67,8 +70,29 @@ export function Riwayat() {
   const del = useDeleteTransaction();
   const [q, setQ] = useState("");
   const [type, setType] = useState("semua");
+  const [categoryFilter, setCategoryFilter] = useState("semua");
+  const [receiptFilter, setReceiptFilter] = useState<"semua" | "dengan-nota" | "tanpa-nota">("semua");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [receiptTxId, setReceiptTxId] = useState<string | null>(null);
+
+  const hasActiveFilter =
+    Boolean(q.trim()) ||
+    type !== "semua" ||
+    categoryFilter !== "semua" ||
+    receiptFilter !== "semua" ||
+    Boolean(dateFrom) ||
+    Boolean(dateTo);
+
+  const resetFilters = () => {
+    setQ("");
+    setType("semua");
+    setCategoryFilter("semua");
+    setReceiptFilter("semua");
+    setDateFrom("");
+    setDateTo("");
+  };
 
   const linkedCreditTxIds = useMemo(
     () =>
@@ -88,12 +112,33 @@ export function Riwayat() {
   const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "Tanpa kategori";
   const list = [...transactions]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .filter(
-      (t) =>
-        (type === "semua" || t.type === type) &&
-        (t.note + catName(t.categoryId)).toLowerCase().includes(q.toLowerCase()),
-    );
+    .filter((t) => {
+      if (type !== "semua" && t.type !== type) return false;
+      if (categoryFilter === "tanpa-kategori" && t.categoryId) return false;
+      if (categoryFilter !== "semua" && categoryFilter !== "tanpa-kategori" && t.categoryId !== categoryFilter) {
+        return false;
+      }
+      if (receiptFilter === "dengan-nota" && !t.receiptPath) return false;
+      if (receiptFilter === "tanpa-nota" && t.receiptPath) return false;
+      if (dateFrom && t.date < dateFrom) return false;
+      if (dateTo && t.date > dateTo) return false;
+      if (q.trim() && !(t.note + " " + catName(t.categoryId)).toLowerCase().includes(q.toLowerCase())) {
+        return false;
+      }
+      return true;
+    });
   const filteredSummary = summarize(list);
+
+  const handleExportCsv = () => {
+    if (list.length === 0) {
+      toast.error("Tidak ada data transaksi untuk diekspor.");
+      return;
+    }
+    const csv = buildTransactionsCsv(list, catName);
+    const today = new Date().toISOString().slice(0, 10);
+    downloadCsv(`myfinance-riwayat-${today}.csv`, csv);
+    toast.success(`Berhasil mengekspor ${list.length} transaksi ke CSV`);
+  };
 
   return (
     <AppShell
@@ -137,8 +182,8 @@ export function Riwayat() {
             </Card>
           </div>
 
-          {/* Filter Toolbar */}
-          <Card className="p-4">
+          {/* Advanced Filter & Export Toolbar */}
+          <Card className="space-y-3 p-4">
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -152,12 +197,83 @@ export function Riwayat() {
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className={`${inputCls} sm:w-48`}
+                aria-label="Filter jenis transaksi"
+                className={`${inputCls} sm:w-44`}
               >
                 <option value="semua">Semua jenis</option>
                 <option value="pemasukan">Pemasukan</option>
                 <option value="pengeluaran">Pengeluaran</option>
               </select>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={list.length === 0}
+                className={`${secondaryBtnCls} shrink-0`}
+              >
+                <Download className="h-4 w-4" />
+                Ekspor CSV
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                aria-label="Filter kategori"
+                className={inputCls}
+              >
+                <option value="semua">Semua kategori</option>
+                <option value="tanpa-kategori">Tanpa kategori</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.type === "pemasukan" ? "Masuk" : "Keluar"})
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={receiptFilter}
+                onChange={(e) =>
+                  setReceiptFilter(e.target.value as "semua" | "dengan-nota" | "tanpa-nota")
+                }
+                aria-label="Filter status nota"
+                className={inputCls}
+              >
+                <option value="semua">Semua status nota</option>
+                <option value="dengan-nota">Dengan nota saja</option>
+                <option value="tanpa-nota">Tanpa nota</option>
+              </select>
+
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                aria-label="Dari tanggal"
+                title="Dari tanggal"
+                className={inputCls}
+              />
+
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  aria-label="Sampai tanggal"
+                  title="Sampai tanggal"
+                  className={inputCls}
+                />
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    aria-label="Reset filter"
+                    title="Reset filter"
+                    className={`${secondaryBtnCls} px-3`}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </Card>
 

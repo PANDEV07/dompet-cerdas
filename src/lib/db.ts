@@ -1193,3 +1193,73 @@ export function useCreditInstallments() {
     },
   });
 }
+
+export type UserProfile = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export function useProfile() {
+  return useQuery({
+    queryKey: ["profile"],
+    queryFn: async (): Promise<UserProfile> => {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        throw new Error("Sesi berakhir, silakan masuk kembali.");
+      }
+      const user = authData.user;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id,full_name,role,is_active,created_at")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      return {
+        id: data.id,
+        email: user.email ?? "",
+        fullName: data.full_name ?? "",
+        role: data.role,
+        isActive: data.is_active,
+        createdAt: data.created_at,
+      };
+    },
+  });
+}
+
+export function useUpdateProfileName() {
+  const done = useInvalidate("profile");
+  return useMutation({
+    mutationFn: async (fullName: string) => {
+      const clean = fullName.trim();
+      if (!clean) {
+        throw new Error("Nama lengkap wajib diisi.");
+      }
+      if (clean.length > 80) {
+        throw new Error("Nama lengkap maksimal 80 karakter.");
+      }
+      const userId = await uid();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ full_name: clean })
+        .eq("id", userId);
+      if (error) throw error;
+    },
+    onSuccess: done,
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (newPassword: string) => {
+      if (newPassword.length < 8) {
+        throw new Error("Kata sandi baru minimal 8 karakter.");
+      }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+    },
+  });
+}

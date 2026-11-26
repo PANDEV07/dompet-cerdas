@@ -16,6 +16,7 @@ import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as AuthenticatedDasborRouteImport } from './routes/_authenticated/dasbor'
 import { Route as AuthenticatedKategoriRouteImport } from './routes/_authenticated/kategori'
 import { Route as AuthenticatedKreditRouteImport } from './routes/_authenticated/kredit'
+import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
 import { Route as AuthenticatedRiwayatRouteImport } from './routes/_authenticated/riwayat'
 import { Route as AuthenticatedTabunganRouteImport } from './routes/_authenticated/tabungan'
 import { Route as AuthenticatedTransaksiRouteImport } from './routes/_authenticated/transaksi'
@@ -54,6 +55,11 @@ const AuthenticatedKreditRoute = AuthenticatedKreditRouteImport.update({
   path: '/kredit',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPengaturanRoute = AuthenticatedPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRiwayatRoute = AuthenticatedRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/dasbor': typeof AuthenticatedDasborRoute
   '/kategori': typeof AuthenticatedKategoriRoute
   '/kredit': typeof AuthenticatedKreditRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
   '/transaksi': typeof AuthenticatedTransaksiRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/dasbor': typeof AuthenticatedDasborRoute
   '/kategori': typeof AuthenticatedKategoriRoute
   '/kredit': typeof AuthenticatedKreditRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/riwayat': typeof AuthenticatedRiwayatRoute
   '/tabungan': typeof AuthenticatedTabunganRoute
   '/transaksi': typeof AuthenticatedTransaksiRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_authenticated/dasbor': typeof AuthenticatedDasborRoute
   '/_authenticated/kategori': typeof AuthenticatedKategoriRoute
   '/_authenticated/kredit': typeof AuthenticatedKreditRoute
+  '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
   '/_authenticated/riwayat': typeof AuthenticatedRiwayatRoute
   '/_authenticated/tabungan': typeof AuthenticatedTabunganRoute
   '/_authenticated/transaksi': typeof AuthenticatedTransaksiRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/dasbor'
     | '/kategori'
     | '/kredit'
+    | '/pengaturan'
     | '/riwayat'
     | '/tabungan'
     | '/transaksi'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/dasbor'
     | '/kategori'
     | '/kredit'
+    | '/pengaturan'
     | '/riwayat'
     | '/tabungan'
     | '/transaksi'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dasbor'
     | '/_authenticated/kategori'
     | '/_authenticated/kredit'
+    | '/_authenticated/pengaturan'
     | '/_authenticated/riwayat'
     | '/_authenticated/tabungan'
     | '/_authenticated/transaksi'
@@ -200,6 +212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKreditRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pengaturan': {
+      id: '/_authenticated/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AuthenticatedPengaturanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/riwayat': {
       id: '/_authenticated/riwayat'
       path: '/riwayat'
@@ -228,6 +247,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDasborRoute: typeof AuthenticatedDasborRoute
   AuthenticatedKategoriRoute: typeof AuthenticatedKategoriRoute
   AuthenticatedKreditRoute: typeof AuthenticatedKreditRoute
+  AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
   AuthenticatedRiwayatRoute: typeof AuthenticatedRiwayatRoute
   AuthenticatedTabunganRoute: typeof AuthenticatedTabunganRoute
   AuthenticatedTransaksiRoute: typeof AuthenticatedTransaksiRoute
@@ -237,6 +257,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDasborRoute: AuthenticatedDasborRoute,
   AuthenticatedKategoriRoute: AuthenticatedKategoriRoute,
   AuthenticatedKreditRoute: AuthenticatedKreditRoute,
+  AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
   AuthenticatedRiwayatRoute: AuthenticatedRiwayatRoute,
   AuthenticatedTabunganRoute: AuthenticatedTabunganRoute,
   AuthenticatedTransaksiRoute: AuthenticatedTransaksiRoute,
