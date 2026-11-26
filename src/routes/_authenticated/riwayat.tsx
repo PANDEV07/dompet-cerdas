@@ -63,7 +63,7 @@ export const Route = createFileRoute("/_authenticated/riwayat")({
 
 export function Riwayat() {
   const { data: txMeta, isLoading } = useTransactionsWithMeta();
-  const transactions = txMeta?.transactions ?? [];
+  const transactions = useMemo(() => txMeta?.transactions ?? [], [txMeta?.transactions]);
   const isReceiptSchemaReady = txMeta?.isReceiptSchemaReady ?? true;
   const { data: categories = [] } = useCategories();
   const { data: creditInstallments = [] } = useCreditInstallments();
@@ -71,7 +71,9 @@ export function Riwayat() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("semua");
   const [categoryFilter, setCategoryFilter] = useState("semua");
-  const [receiptFilter, setReceiptFilter] = useState<"semua" | "dengan-nota" | "tanpa-nota">("semua");
+  const [receiptFilter, setReceiptFilter] = useState<"semua" | "dengan-nota" | "tanpa-nota">(
+    "semua",
+  );
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -115,14 +117,21 @@ export function Riwayat() {
     .filter((t) => {
       if (type !== "semua" && t.type !== type) return false;
       if (categoryFilter === "tanpa-kategori" && t.categoryId) return false;
-      if (categoryFilter !== "semua" && categoryFilter !== "tanpa-kategori" && t.categoryId !== categoryFilter) {
+      if (
+        categoryFilter !== "semua" &&
+        categoryFilter !== "tanpa-kategori" &&
+        t.categoryId !== categoryFilter
+      ) {
         return false;
       }
       if (receiptFilter === "dengan-nota" && !t.receiptPath) return false;
       if (receiptFilter === "tanpa-nota" && t.receiptPath) return false;
       if (dateFrom && t.date < dateFrom) return false;
       if (dateTo && t.date > dateTo) return false;
-      if (q.trim() && !(t.note + " " + catName(t.categoryId)).toLowerCase().includes(q.toLowerCase())) {
+      if (
+        q.trim() &&
+        !(t.note + " " + catName(t.categoryId)).toLowerCase().includes(q.toLowerCase())
+      ) {
         return false;
       }
       return true;
@@ -295,9 +304,8 @@ export function Riwayat() {
                       className="flex items-center gap-3 px-4 py-4 transition hover:bg-muted/30 sm:px-5"
                     >
                       <span
-                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                          isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
-                        }`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
+                          }`}
                       >
                         {isIncome ? (
                           <ArrowDownLeft className="h-5 w-5" />
@@ -329,9 +337,8 @@ export function Riwayat() {
                       </div>
 
                       <span
-                        className={`whitespace-nowrap font-display text-sm font-bold tabular-nums sm:text-base ${
-                          isIncome ? "text-income" : "text-expense"
-                        }`}
+                        className={`whitespace-nowrap font-display text-sm font-bold tabular-nums sm:text-base ${isIncome ? "text-income" : "text-expense"
+                          }`}
                       >
                         {isIncome ? "+" : "−"}
                         {formatRupiah(t.amount)}
@@ -352,11 +359,10 @@ export function Riwayat() {
                             }}
                             aria-label={hasReceipt ? "Lihat nota" : "Upload nota"}
                             title={hasReceipt ? "Lihat / kelola nota" : "Upload nota pengeluaran"}
-                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
-                              hasReceipt
+                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${hasReceipt
                                 ? "border-primary/30 bg-primary-soft text-primary hover:bg-primary/15"
                                 : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-                            }`}
+                              }`}
                           >
                             {hasReceipt ? (
                               <>
@@ -637,12 +643,7 @@ function ReceiptDialog({
                       Tautan sementara berlaku 2 menit
                     </p>
                   </div>
-                  <a
-                    href={signedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={btnCls}
-                  >
+                  <a href={signedUrl} target="_blank" rel="noopener noreferrer" className={btnCls}>
                     <ExternalLink className="h-4 w-4" />
                     Buka PDF di tab baru
                   </a>
@@ -818,13 +819,12 @@ function EditTransactionDialog({
                 type="button"
                 key={t}
                 onClick={() => handleTypeChange(t)}
-                className={`rounded-lg py-2 text-sm font-semibold capitalize transition ${
-                  type === t
+                className={`rounded-lg py-2 text-sm font-semibold capitalize transition ${type === t
                     ? t === "pemasukan"
                       ? "bg-income text-white shadow-xs"
                       : "bg-expense text-white shadow-xs"
                     : "text-muted-foreground"
-                }`}
+                  }`}
               >
                 {t}
               </button>

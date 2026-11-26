@@ -5,11 +5,7 @@ export const RECEIPT_SIGNED_URL_TTL_SECONDS = 120;
 export const ALLOWED_RECEIPT_EXTENSIONS = ["jpg", "jpeg", "png", "pdf"] as const;
 export type ReceiptExtension = (typeof ALLOWED_RECEIPT_EXTENSIONS)[number];
 
-export const ALLOWED_RECEIPT_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "application/pdf",
-] as const;
+export const ALLOWED_RECEIPT_MIME_TYPES = ["image/jpeg", "image/png", "application/pdf"] as const;
 export type ReceiptMimeType = (typeof ALLOWED_RECEIPT_MIME_TYPES)[number];
 
 const EXTENSION_TO_MIME: Record<ReceiptExtension, ReceiptMimeType> = {
@@ -19,8 +15,7 @@ const EXTENSION_TO_MIME: Record<ReceiptExtension, ReceiptMimeType> = {
   pdf: "application/pdf",
 };
 
-const UUID_REGEX =
-  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+const UUID_REGEX = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 export interface ValidatedReceiptFile {
   extension: ReceiptExtension;
@@ -118,7 +113,9 @@ export async function validateReceiptFile(file: File): Promise<ValidatedReceiptF
     !(ALLOWED_RECEIPT_MIME_TYPES as readonly string[]).includes(declaredMime) ||
     declaredMime !== expectedMime
   ) {
-    throw new Error("Tipe MIME file tidak sesuai. Gunakan file JPG, JPEG, PNG, atau PDF yang valid.");
+    throw new Error(
+      "Tipe MIME file tidak sesuai. Gunakan file JPG, JPEG, PNG, atau PDF yang valid.",
+    );
   }
 
   const headerBytes = await readFileHeaderBytes(file, 8);
@@ -155,7 +152,12 @@ function generateUuidV4(): string {
 /** Build isolated storage object path `{user_id}/{uuid}.{ext}`. */
 export function buildReceiptStoragePath(userId: string, extension: ReceiptExtension): string {
   const cleanUserId = userId.trim();
-  if (!cleanUserId || cleanUserId.includes("/") || cleanUserId.includes("\\") || cleanUserId.includes("..")) {
+  if (
+    !cleanUserId ||
+    cleanUserId.includes("/") ||
+    cleanUserId.includes("\\") ||
+    cleanUserId.includes("..")
+  ) {
     throw new Error("ID pengguna tidak valid untuk penyimpanan nota.");
   }
   return `${cleanUserId}/${generateUuidV4()}.${extension}`;
@@ -164,12 +166,7 @@ export function buildReceiptStoragePath(userId: string, extension: ReceiptExtens
 /** Verify that a receipt storage path strictly belongs to the active userId folder. */
 export function assertReceiptPathOwnedByUser(receiptPath: string, userId: string): void {
   const cleanUserId = userId.trim();
-  if (
-    !receiptPath ||
-    !cleanUserId ||
-    receiptPath.includes("..") ||
-    receiptPath.includes("\\")
-  ) {
+  if (!receiptPath || !cleanUserId || receiptPath.includes("..") || receiptPath.includes("\\")) {
     throw new Error("Anda tidak memiliki izin untuk mengakses nota ini.");
   }
 

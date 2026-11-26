@@ -239,9 +239,7 @@ export function Kategori() {
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`grid h-8 w-8 place-items-center rounded-xl ${
-                            isIncome
-                              ? "bg-income-soft text-income"
-                              : "bg-expense-soft text-expense"
+                            isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
                           }`}
                         >
                           {isIncome ? (
@@ -402,9 +400,7 @@ function EditCategoryDialog({
     const normalized = normalizeCategoryName(checked.name);
     const duplicate = categories.find(
       (c) =>
-        c.id !== category.id &&
-        c.type === type &&
-        normalizeCategoryName(c.name) === normalized,
+        c.id !== category.id && c.type === type && normalizeCategoryName(c.name) === normalized,
     );
     if (duplicate) {
       toast.error(
@@ -436,9 +432,7 @@ function EditCategoryDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Kategori</DialogTitle>
-          <DialogDescription>
-            Perbarui nama atau jenis kategori pribadi Anda.
-          </DialogDescription>
+          <DialogDescription>Perbarui nama atau jenis kategori pribadi Anda.</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-1.5">
@@ -487,7 +481,11 @@ function EditCategoryDialog({
           </div>
 
           <div className="flex gap-2">
-            <button type="submit" disabled={updateCategory.isPending} className={`${btnCls} flex-1`}>
+            <button
+              type="submit"
+              disabled={updateCategory.isPending}
+              className={`${btnCls} flex-1`}
+            >
               {updateCategory.isPending ? "Menyimpan…" : "Simpan perubahan"}
             </button>
             <DialogClose asChild>
@@ -502,13 +500,7 @@ function EditCategoryDialog({
   );
 }
 
-function DeleteCategoryDialog({
-  category,
-  onClose,
-}: {
-  category: Category;
-  onClose: () => void;
-}) {
+function DeleteCategoryDialog({ category, onClose }: { category: Category; onClose: () => void }) {
   const deleteCategory = useDeleteCategory();
   const isDeletingRef = useRef(false);
 

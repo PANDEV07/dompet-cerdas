@@ -27,7 +27,7 @@ function goal(id: string, target: number, saved: number) {
 }
 
 /* ---------------------------------------------------------------------------
-   Original tests (Tahap 1) – must stay unchanged
+   Original tests (Tahap 1) - must stay unchanged
    --------------------------------------------------------------------------- */
 
 describe("calculateProjection", () => {
@@ -70,16 +70,14 @@ describe("calculateProjection", () => {
     const res = calculateProjection(input);
     expect(res.initialBalance).toBeNull();
     expect(res.balanceKnown).toBe(false);
-    expect(res.assumptions).toContain(
-      "Saldo awal tidak diketahui; proyeksi tidak lengkap."
-    );
+    expect(res.assumptions).toContain("Saldo awal tidak diketahui; proyeksi tidak lengkap.");
     const monthKey = finance.todayISO().slice(0, 7);
     expect(res.monthlyProjection[monthKey]).toBeNull();
   });
 });
 
 /* ---------------------------------------------------------------------------
-   Regression tests (Tahap 2) – single consolidated block
+   Regression tests (Tahap 2) - single consolidated block
    --------------------------------------------------------------------------- */
 
 describe("calculateProjection regression tests", () => {
@@ -204,7 +202,6 @@ describe("calculateProjection regression tests", () => {
     const monthKey = past.slice(0, 7);
     expect(res.monthlyProjection[monthKey]).toBe(2000);
   });
-
 
   test("CANCELLED installment does not affect projection", () => {
     const today = finance.todayISO();

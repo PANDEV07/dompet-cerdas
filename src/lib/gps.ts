@@ -43,7 +43,6 @@ export interface ProjectionInput {
   horizonMonths?: number;
 }
 
-
 export interface ProjectionResult {
   /** `null` when opening balance is unknown. */
   initialBalance: number | null;
@@ -73,11 +72,7 @@ function isValidDate(dateStr: string): boolean {
   if (!isoRegex.test(dateStr)) return false;
   const [y, m, d] = dateStr.split("-").map(Number);
   const date = new Date(`${dateStr}T00:00:00`);
-  return (
-    date.getFullYear() === y &&
-    date.getMonth() + 1 === m &&
-    date.getDate() === d
-  );
+  return date.getFullYear() === y && date.getMonth() + 1 === m && date.getDate() === d;
 }
 
 /** Main calculation function. */
@@ -131,7 +126,9 @@ export function calculateProjection(input: ProjectionInput): ProjectionResult {
   }
 
   if (lateInst.length > 0) {
-    assumptions.push(`${lateInst.length} instalmen PENDING sudah lewat dan tidak dihitung dalam proyeksi.`);
+    assumptions.push(
+      `${lateInst.length} instalmen PENDING sudah lewat dan tidak dihitung dalam proyeksi.`,
+    );
   }
 
   const monthLiabilities: Record<string, number> = {};

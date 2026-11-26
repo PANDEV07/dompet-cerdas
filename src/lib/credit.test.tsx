@@ -71,7 +71,9 @@ function createTestWrapper() {
   };
 }
 
-function makeValidSimulationInput(overrides?: Partial<CreditSimulationInput>): CreditSimulationInput {
+function makeValidSimulationInput(
+  overrides?: Partial<CreditSimulationInput>,
+): CreditSimulationInput {
   const periods = overrides?.periods ?? [
     { period_order: 1, period_type: "FIXED" as const, duration_months: 6, annual_rate: 12 },
   ];
@@ -185,7 +187,9 @@ describe("Credit schedule calculation, safe date math, and validation (credit.ts
     expect(() =>
       validateCreditSimulationInput(
         makeValidSimulationInput({
-          periods: [{ period_order: 1, period_type: "FIXED", duration_months: 6, annual_rate: 101 }],
+          periods: [
+            { period_order: 1, period_type: "FIXED", duration_months: 6, annual_rate: 101 },
+          ],
         }),
       ),
     ).toThrow("Bunga per tahun pada periode 1 harus antara 0% sampai 100%.");
@@ -199,7 +203,9 @@ describe("Credit schedule calculation, safe date math, and validation (credit.ts
           periods: [{ period_order: 1, period_type: "FIXED", duration_months: 6, annual_rate: 10 }],
         }),
       ),
-    ).toThrow("Total durasi periode bunga (6 bulan) harus sama persis dengan tenor kredit (12 bulan).");
+    ).toThrow(
+      "Total durasi periode bunga (6 bulan) harus sama persis dengan tenor kredit (12 bulan).",
+    );
   });
 
   it("detects PAID installments via status or transaction_id", () => {
@@ -291,9 +297,7 @@ describe("Credit simulation RPC hooks (Create, Update, Delete, Pay)", () => {
     const { result } = renderHook(() => useDeleteCreditSimulation(), { wrapper: Wrapper });
 
     await act(async () => {
-      await expect(
-        result.current.mutateAsync({ id: "sim-paid", hasPaid: true }),
-      ).rejects.toThrow(
+      await expect(result.current.mutateAsync({ id: "sim-paid", hasPaid: true })).rejects.toThrow(
         "Simulasi kredit tidak dapat dihapus karena sudah memiliki cicilan yang dibayar (PAID).",
       );
     });

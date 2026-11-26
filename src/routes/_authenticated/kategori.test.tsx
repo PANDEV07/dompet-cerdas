@@ -33,7 +33,13 @@ const mockCategoriesData = [
   { id: "sys-credit", name: "Cicilan Kredit", type: "PENGELUARAN", is_system: true, user_id: null },
   { id: "sys-salary", name: "Gaji", type: "PEMASUKAN", is_system: true, user_id: null },
   { id: "cat-used", name: "Kopi", type: "PENGELUARAN", is_system: false, user_id: "user-a" },
-  { id: "cat-unused", name: "Bonus Proyek", type: "PEMASUKAN", is_system: false, user_id: "user-a" },
+  {
+    id: "cat-unused",
+    name: "Bonus Proyek",
+    type: "PEMASUKAN",
+    is_system: false,
+    user_id: "user-a",
+  },
 ];
 
 const mockTransactionsData = [
@@ -133,7 +139,9 @@ function setupDefaultMocks(overrides?: {
             eq: vi.fn(() => {
               eqCount += 1;
               if (eqCount === 3) {
-                return overrides?.onDelete ? overrides.onDelete() : Promise.resolve({ error: null });
+                return overrides?.onDelete
+                  ? overrides.onDelete()
+                  : Promise.resolve({ error: null });
               }
               return chain;
             }),

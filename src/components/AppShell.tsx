@@ -21,13 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyTheme, getSavedTheme, type ThemeMode } from "@/lib/theme";
 
 type NavRoute =
-  | "/dasbor"
-  | "/transaksi"
-  | "/riwayat"
-  | "/kategori"
-  | "/tabungan"
-  | "/kredit"
-  | "/pengaturan";
+  "/dasbor" | "/transaksi" | "/riwayat" | "/kategori" | "/tabungan" | "/kredit" | "/pengaturan";
 
 type NavItem = {
   to: NavRoute;
@@ -44,9 +38,7 @@ type NavGroup = {
 const navGroups: readonly NavGroup[] = [
   {
     group: "Ringkasan",
-    items: [
-      { to: "/dasbor", label: "Dasbor", shortLabel: "Dasbor", icon: LayoutDashboard },
-    ],
+    items: [{ to: "/dasbor", label: "Dasbor", shortLabel: "Dasbor", icon: LayoutDashboard }],
   },
   {
     group: "Dompet & Kas",
@@ -65,9 +57,7 @@ const navGroups: readonly NavGroup[] = [
   },
   {
     group: "Akun",
-    items: [
-      { to: "/pengaturan", label: "Pengaturan", shortLabel: "Akun", icon: Settings },
-    ],
+    items: [{ to: "/pengaturan", label: "Pengaturan", shortLabel: "Akun", icon: Settings }],
   },
 ];
 
@@ -79,23 +69,26 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <span
-        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl shadow-sm ${light
-          ? "bg-gradient-to-br from-sky-400 to-blue-600 text-white"
-          : "bg-gradient-to-br from-blue-600 to-sky-500 text-white"
-          }`}
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl shadow-sm ${
+          light
+            ? "bg-gradient-to-br from-sky-400 to-blue-600 text-white"
+            : "bg-gradient-to-br from-blue-600 to-sky-500 text-white"
+        }`}
       >
         <Wallet className="h-5 w-5" />
       </span>
       <div className="leading-tight">
         <span
-          className={`block font-display text-lg font-bold tracking-tight ${light ? "text-white" : "text-foreground"
-            }`}
+          className={`block font-display text-lg font-bold tracking-tight ${
+            light ? "text-white" : "text-foreground"
+          }`}
         >
           MyFinance
         </span>
         <span
-          className={`block text-[11px] font-medium ${light ? "text-sky-200/80" : "text-muted-foreground"
-            }`}
+          className={`block text-[11px] font-medium ${
+            light ? "text-sky-200/80" : "text-muted-foreground"
+          }`}
         >
           Dompet Digital
         </span>

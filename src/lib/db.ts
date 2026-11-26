@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 // Hook for Opening Balance (per‑user persistent initial cash).
 // -------------------------------------------------------------------
 export type OpeningBalance = {
-  amount: number;               // Rupiah
-  effectiveDate: string;        // ISO YYYY‑MM‑DD
+  amount: number; // Rupiah
+  effectiveDate: string; // ISO YYYY‑MM‑DD
 };
 
 /**
@@ -25,18 +25,17 @@ export function useOpeningBalance() {
         .single();
 
       // Supabase returns error code PGRST116 when row not found.
-      if (error && (error as any).code === "PGRST116") {
+      const pgErr = error as { code?: string; message?: string } | null;
+      if (pgErr && pgErr.code === "PGRST116") {
         // If the error indicates missing table, propagate it.
-        if ((error as any).message && (error as any).message.includes("does not exist")) {
+        if (pgErr.message && pgErr.message.includes("does not exist")) {
           throw error;
         }
         return null;
       }
       if (error) throw error;
 
-      return data
-        ? { amount: Number(data.amount), effectiveDate: data.effective_date }
-        : null;
+      return data ? { amount: Number(data.amount), effectiveDate: data.effective_date } : null;
     },
   });
 
@@ -153,7 +152,11 @@ function formatReceiptError(err: unknown, fallback: string): Error {
       "Bucket penyimpanan nota (transaction-receipts) belum tersedia di Supabase Storage.",
     );
   }
-  if (code === "42501" || lower.includes("row-level security") || lower.includes("permission denied")) {
+  if (
+    code === "42501" ||
+    lower.includes("row-level security") ||
+    lower.includes("permission denied")
+  ) {
     return new Error("Anda tidak memiliki izin untuk mengakses atau mengelola nota ini.");
   }
   if (err instanceof Error) return err;
@@ -705,8 +708,7 @@ export function useDeleteTransaction() {
         } catch (cleanupErr) {
           console.warn("[Receipt] Pembersihan file nota dilewati/gagal:", cleanupErr);
           return {
-            cleanupWarning:
-              "Transaksi terhapus, namun pembersihan file nota di penyimpanan gagal.",
+            cleanupWarning: "Transaksi terhapus, namun pembersihan file nota di penyimpanan gagal.",
           };
         }
       }

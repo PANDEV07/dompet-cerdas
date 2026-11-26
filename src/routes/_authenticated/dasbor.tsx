@@ -165,10 +165,7 @@ function Dasbor() {
   const pendingInstallments = creditInstallments.filter(
     (i) => i.status === "PENDING" && new Date(i.due_date) >= now,
   );
-  const totalPending = pendingInstallments.reduce(
-    (sum, i) => sum + (i.installment_amount ?? 0),
-    0,
-  );
+  const totalPending = pendingInstallments.reduce((sum, i) => sum + (i.installment_amount ?? 0), 0);
 
   const lateCount = projectionResult?.lateInstallments.lateCount ?? 0;
   const lateTotal = projectionResult?.lateInstallments.lateTotal ?? 0;
@@ -319,12 +316,16 @@ function Dasbor() {
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Total{" "}
-                <strong className="text-foreground tabular-nums">{formatRupiah(urgentTotal)}</strong>{" "}
+                <strong className="text-foreground tabular-nums">
+                  {formatRupiah(urgentTotal)}
+                </strong>{" "}
                 · Jatuh tempo terdekat{" "}
                 <strong className="text-foreground">
                   {formatTanggal(urgentInstallments[0]!.due_date)}
                 </strong>
-                {urgentInstallments[0]!.isOverdue ? " (sudah lewat jatuh tempo)" : " (dalam 7 hari)"}
+                {urgentInstallments[0]!.isOverdue
+                  ? " (sudah lewat jatuh tempo)"
+                  : " (dalam 7 hari)"}
               </p>
             </div>
           </div>
@@ -510,7 +511,10 @@ function Dasbor() {
               )}
 
               {showForm && (
-                <form onSubmit={handleSubmit} className="mt-4 space-y-3 border-t border-border/70 pt-3">
+                <form
+                  onSubmit={handleSubmit}
+                  className="mt-4 space-y-3 border-t border-border/70 pt-3"
+                >
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block space-y-1">
                       <span className="text-xs font-medium text-muted-foreground">
@@ -581,7 +585,10 @@ function Dasbor() {
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Target Tabungan
                   </p>
-                  <Link to="/tabungan" className="text-xs font-semibold text-primary hover:underline">
+                  <Link
+                    to="/tabungan"
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
                     Kelola
                   </Link>
                 </div>
@@ -633,7 +640,9 @@ function Dasbor() {
                 <TrendingUp className="h-4 w-4 text-primary" />
                 <p className="text-sm font-bold text-foreground">Proyeksi Saldo 6 Bulan</p>
               </div>
-              <span className="text-[11px] font-medium text-muted-foreground">Estimasi bulanan</span>
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Estimasi bulanan
+              </span>
             </div>
 
             {projectionResult?.balanceKnown ? (
@@ -670,7 +679,10 @@ function Dasbor() {
                           width={58}
                         />
                         <Tooltip
-                          formatter={(value: number) => [formatRupiah(Number(value)), "Proyeksi Saldo"]}
+                          formatter={(value: number) => [
+                            formatRupiah(Number(value)),
+                            "Proyeksi Saldo",
+                          ]}
                           contentStyle={{
                             backgroundColor: "var(--color-card)",
                             borderColor: "var(--color-border)",
@@ -743,7 +755,8 @@ function Dasbor() {
               const pending = installments.filter((item) => item.status === "PENDING");
               const paid = installments.filter((item) => item.status === "PAID");
               const nextInstallment = pending[0];
-              const pct = installments.length > 0 ? Math.round((paid.length / installments.length) * 100) : 0;
+              const pct =
+                installments.length > 0 ? Math.round((paid.length / installments.length) * 100) : 0;
 
               return (
                 <div
@@ -904,7 +917,20 @@ function Dasbor() {
 
 function formatShortMonth(ym: string): string {
   const [y, m] = ym.split("-");
-  const names = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const names = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "Mei",
+    "Jun",
+    "Jul",
+    "Agu",
+    "Sep",
+    "Okt",
+    "Nov",
+    "Des",
+  ];
   const idx = Number(m) - 1;
   return `${names[idx] ?? m} ${(y ?? "").slice(-2)}`;
 }

@@ -444,9 +444,7 @@ export function Kredit() {
             </h2>
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                isEditMode
-                  ? "bg-primary-soft text-primary"
-                  : "bg-muted text-muted-foreground"
+                isEditMode ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground"
               }`}
             >
               {isEditMode ? "Mode Edit" : "Mode Buat Baru"}

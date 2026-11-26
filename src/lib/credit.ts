@@ -82,9 +82,7 @@ export function addMonthsSafeISO(startDateISO: string, monthsToAdd: number): str
   const totalMonths = year * 12 + (month - 1) + monthsToAdd;
   const targetYear = Math.floor(totalMonths / 12);
   const targetMonthIndex = totalMonths % 12; // 0..11
-  const lastDayOfTargetMonth = new Date(
-    Date.UTC(targetYear, targetMonthIndex + 1, 0),
-  ).getUTCDate();
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonthIndex + 1, 0)).getUTCDate();
   const targetDay = Math.min(day, lastDayOfTargetMonth);
 
   return [

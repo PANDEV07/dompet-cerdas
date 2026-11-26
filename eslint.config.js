@@ -6,8 +6,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  // ignore build output
-  { ignores: ["dist", ".output", ".vinxi"] },
+  // ignore build output & generated route tree
+  { ignores: ["dist", ".output", ".vinxi", "src/routeTree.gen.ts"] },
 
   // main config for .ts/.tsx files
   {
@@ -51,11 +51,27 @@ export default tseslint.config(
     },
   },
 
-  // allow server‑only files to import supabaseAdmin freely
+  // allow server-only files to import supabaseAdmin freely
   {
     files: ["**/*.server.ts", "**/*.server.tsx"],
     rules: {
       "no-restricted-imports": "off",
+    },
+  },
+
+  // allow flexible mock typing in test files
+  {
+    files: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+
+  // shadcn/ui primitives intentionally export helper variants alongside components
+  {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
     },
   },
 

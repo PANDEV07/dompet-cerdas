@@ -4,7 +4,10 @@ import { Logo } from "./AppShell";
 
 const highlights = [
   { icon: TrendingUp, text: "Pantau arus kas harian hingga bulanan dalam satu layar." },
-  { icon: CheckCircle2, text: "Simpan bukti nota pengeluaran & kelola cicilan kredit dengan rapi." },
+  {
+    icon: CheckCircle2,
+    text: "Simpan bukti nota pengeluaran & kelola cicilan kredit dengan rapi.",
+  },
   { icon: ShieldCheck, text: "Data keuangan terisolasi aman per akun pengguna." },
 ];
 

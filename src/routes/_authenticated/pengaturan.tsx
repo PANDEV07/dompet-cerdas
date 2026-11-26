@@ -11,7 +11,10 @@ export const Route = createFileRoute("/_authenticated/pengaturan")({
   head: () => ({
     meta: [
       { title: "Pengaturan — MyFinance" },
-      { name: "description", content: "Kelola profil akun, tema tampilan, dan keamanan kata sandi." },
+      {
+        name: "description",
+        content: "Kelola profil akun, tema tampilan, dan keamanan kata sandi.",
+      },
     ],
   }),
   component: Pengaturan,

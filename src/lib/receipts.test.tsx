@@ -139,7 +139,12 @@ describe("Receipt file validation (extension, MIME, size, magic bytes)", () => {
     const empty = makeFile("kosong.jpg", "image/jpeg", new Uint8Array([]));
     await expect(validateReceiptFile(empty)).rejects.toThrow("File nota tidak boleh kosong.");
 
-    const oversize = makeFile("besar.pdf", "application/pdf", PDF_BYTES, RECEIPT_MAX_SIZE_BYTES + 1);
+    const oversize = makeFile(
+      "besar.pdf",
+      "application/pdf",
+      PDF_BYTES,
+      RECEIPT_MAX_SIZE_BYTES + 1,
+    );
     await expect(validateReceiptFile(oversize)).rejects.toThrow("Ukuran file nota maksimal 5 MB.");
   });
 
@@ -408,7 +413,10 @@ describe("Receipt Storage + DB hooks (atomicity, cleanup, ownership, credit inst
     const { result } = renderHook(() => useDeleteTransactionReceipt(), { wrapper: Wrapper });
 
     // Case 1: Storage delete fails -> DB metadata MUST NOT be cleared
-    mockStorageRemove.mockResolvedValueOnce({ data: null, error: new Error("Storage delete error") });
+    mockStorageRemove.mockResolvedValueOnce({
+      data: null,
+      error: new Error("Storage delete error"),
+    });
     await act(async () => {
       await expect(result.current.mutateAsync({ transactionId: "tx-1" })).rejects.toThrow(
         "Storage delete error",
@@ -617,7 +625,13 @@ describe("Receipt UI in Transaksi and Riwayat", () => {
           select: vi.fn().mockReturnThis(),
           order: vi.fn().mockResolvedValue({
             data: [
-              { id: "cat-credit", name: "Cicilan Kredit", type: "PENGELUARAN", is_system: true, user_id: null },
+              {
+                id: "cat-credit",
+                name: "Cicilan Kredit",
+                type: "PENGELUARAN",
+                is_system: true,
+                user_id: null,
+              },
               { id: "cat-gaji", name: "Gaji", type: "PEMASUKAN", is_system: true, user_id: null },
             ],
             error: null,
